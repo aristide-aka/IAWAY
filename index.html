@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bibliothèque de Guides</title>
+<meta name="description" content="Bibliothèque personnelle de guides d'apprentissage interactifs générés à partir de PDF techniques.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="eyebrow">BIBLIOTHÈQUE PERSONNELLE</div>
+    <h1>Bibliothèque de Guides</h1>
+    <p>Des PDF techniques transformés en guides d'apprentissage interactifs : une explication en français, puis le vrai code, pour chaque notion.</p>
+  </header>
+
+  <main>
+    <div class="search-bar">
+      <label for="search-input" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Rechercher un guide</label>
+      <input type="search" id="search-input" placeholder="Rechercher par titre ou auteur…" autocomplete="off">
+    </div>
+
+    <section id="library-grid" class="library-grid" aria-live="polite">
+      <div class="empty-state">Chargement de la bibliothèque…</div>
+    </section>
+  </main>
+
+  <script src="assets/script.js"></script>
+  <script>initLibraryPage();</script>
+</body>
+</html>

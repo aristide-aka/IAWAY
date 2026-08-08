@@ -1,0 +1,465 @@
+{
+  "id": "practical-statistics",
+  "title": "Practical Statistics<br>for Data Scientists",
+  "eyebrow": "GUIDE DÉTAILLÉ A → Z",
+  "description": "Les 7 chapitres du livre, avec explications en français et le vrai code Python du livre pour chaque notion.",
+  "howToRead": "Déplie un chapitre, puis chaque bloc = 1 notion avec son explication puis son code Python exact (langue du code laissée en anglais, comme dans le livre). Suis l'ordre 1 → 7 pour un parcours complet.",
+  "chapters": [
+    {
+      "number": "00",
+      "accent": "prereq",
+      "title": "Prérequis — à lire avant tout le reste",
+      "subtitle": "Les librairies et les jeux de données utilisés dans chaque exemple",
+      "open": true,
+      "concepts": [
+        {
+          "index": "00.1",
+          "title": "Les librairies Python utilisées partout",
+          "keyFlag": false,
+          "explanation": "Chaque bloc de code suppose que ces librairies sont déjà importées. Elles ne sont pas répétées à chaque exemple (comme dans le livre) — les revoilà une bonne fois pour toutes :",
+          "code": {
+            "tag": "PYTHON — IMPORTS DE BASE",
+            "content": "# manipulation de données\nimport pandas as pd\nimport numpy as np\n\n# statistiques\nfrom scipy import stats\nfrom sklearn.utils import resample\n\n# visualisation\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\n# régression / classification / modèles linéaires\nimport statsmodels.api as sm\nimport statsmodels.formula.api as smf\nfrom sklearn.linear_model import LinearRegression, LogisticRegression\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.discriminant_analysis import LinearDiscriminantAnalysis\nfrom sklearn.metrics import (confusion_matrix, precision_recall_fscore_support,\n                              roc_curve, roc_auc_score)\n\n# machine learning \"classique\"\nfrom sklearn import preprocessing\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.ensemble import RandomForestClassifier\nfrom xgboost import XGBClassifier\n\n# non supervisé\nfrom sklearn.decomposition import PCA\nfrom sklearn.cluster import KMeans\nfrom scipy.cluster.hierarchy import dendrogram, fcluster\nfrom collections import Counter"
+          },
+          "note": "Tu n'as pas besoin de tout installer d'un coup : installe au fur et à mesure, chapitre par chapitre (<code>pip install pandas numpy scipy scikit-learn statsmodels xgboost matplotlib seaborn</code>)."
+        },
+        {
+          "index": "00.2",
+          "title": "Lexique des jeux de données — le \"qui est qui\" du code",
+          "keyFlag": false,
+          "explanation": "Dans le livre, chaque exemple recharge un fichier CSV réel préparé par les auteurs. Voici ce que représente chaque variable que tu vas croiser dans le guide, chapitre par chapitre, dans l'ordre où elles apparaissent :\n\nChapitre 1 — exploration : state, telecom, kc_tax0, lc_loans.\n\nChapitre 2 — échantillonnage : loans_income, sp500_px.\n\nChapitre 3 — tests statistiques : session_times, four_sessions, clicks.\n\nChapitre 4 — régression : lung, house, house_98105.\n\nChapitre 5 & 6 — classification / ML : loan_data, loan3000, loan200.\n\nChapitre 7 — non supervisé : oil_px, defaults.",
+          "code": {
+            "tag": "TOUS LES JEUX DE DONNÉES, CHAPITRE PAR CHAPITRE",
+            "content": "# --- CHAPITRE 1 — EXPLORATION ---\nstate           # 1 ligne = 1 État américain : population, taux de criminalité\ntelecom         # rendements boursiers journaliers de 2 entreprises télécom (T, VZ)\nkc_tax0         # ventes immobilières (comté de King) : surface vs valeur taxée\nlc_loans        # prêts LendingClub : note de crédit (grade) vs statut du remboursement\n\n# --- CHAPITRE 2 — ÉCHANTILLONNAGE ---\nloans_income    # 1 valeur = le revenu annuel déclaré par 1 emprunteur\nsp500_px        # cours de clôture quotidiens de plusieurs actions du S&P 500 (dont NFLX)\n\n# --- CHAPITRE 3 — TESTS STATISTIQUES ---\nsession_times   # test A/B : durée de session (Time) par version de page (Page A / Page B)\nfour_sessions   # même idée mais avec 4 pages à comparer (pour l'ANOVA)\nclicks          # tableau de contingence : nombre de clics par variante de page testée\n\n# --- CHAPITRE 4 — RÉGRESSION ---\nlung            # 1 ligne = 1 personne : exposition à la poussière (Exposure) vs capacité pulmonaire (PEFR)\nhouse           # ventes immobilières du comté de King : prix (AdjSalePrice) + caractéristiques du bien\nhouse_98105     # le même jeu \"house\", filtré sur un seul code postal (98105)\n\n# --- CHAPITRE 5 & 6 — CLASSIFICATION / ML ---\nloan_data       # jeu complet des prêts LendingClub : \"outcome\" = default (défaut) ou paid off (remboursé)\nloan3000        # sous-échantillon de 3 000 prêts (mêmes colonnes), utilisé pour les graphes\nloan200         # mini sous-échantillon de 200 prêts, utilisé pour l'exemple KNN pas à pas\n\n# --- CHAPITRE 7 — NON SUPERVISÉ ---\noil_px          # cours de 2 compagnies pétrolières (CVX, XOM), utilisé pour la PCA\ndefaults        # sous-ensemble de loan_data : uniquement les prêts en défaut, pour le clustering"
+          },
+          "note": "Ces variables ne sont jamais \"magiques\" : ce sont toutes des <code>pandas.DataFrame</code> (tableaux) ou <code>pandas.Series</code> (colonnes) chargées au préalable avec <code>pd.read_csv(...)</code>. Le nom seul te dit maintenant ce qu'il y a dedans."
+        },
+        {
+          "index": "00.3",
+          "title": "Le schéma qui revient presque partout",
+          "keyFlag": false,
+          "explanation": "99% des modèles de ce livre (chapitres 4 à 7) suivent la même structure en 3 temps. La reconnaître te permet de lire n'importe quel bloc de code du guide sans te perdre :",
+          "code": {
+            "tag": "SCHÉMA TYPE — À REPÉRER PARTOUT",
+            "content": "predictors = [...]      # 1. quelles colonnes utiliser pour prédire (X)\noutcome = '...'         #    quelle colonne on cherche à prédire (y)\n\nX = data[predictors]\ny = data[outcome]\n\nmodel = UnModele(...)   # 2. on choisit un modèle (LinearRegression, KNN, RandomForest...)\nmodel.fit(X, y)         #    on l'entraîne sur les données\n\nmodel.predict(X_new)    # 3. on prédit sur une nouvelle donnée"
+          }
+        }
+      ]
+    },
+    {
+      "number": "01",
+      "accent": "teal",
+      "title": "Analyse exploratoire des données",
+      "subtitle": "pandas, numpy, scipy.stats — décrire et visualiser",
+      "open": true,
+      "concepts": [
+        {
+          "index": "1.1",
+          "title": "Moyenne, moyenne tronquée, médiane",
+          "keyFlag": false,
+          "explanation": "La moyenne est sensible aux valeurs extrêmes. La moyenne tronquée (<code>trim_mean</code>) retire un pourcentage des valeurs les plus hautes et les plus basses avant de calculer la moyenne — un bon compromis entre moyenne et médiane. La médiane, elle, est totalement insensible aux outliers.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "state = pd.read_csv('state.csv')\n\nstate['Population'].mean()\ntrim_mean(state['Population'], 0.1)   # retire 10% de chaque extrémité\nstate['Population'].median()\n\n# moyenne pondérée (ex: taux de criminalité pondéré par la population)\nnp.average(state['Murder.Rate'], weights=state['Population'])"
+          },
+          "note": "La moyenne pondérée est utile quand certaines lignes représentent plus de \"poids\" que d'autres (ex : un État plus peuplé compte plus dans la moyenne nationale)."
+        },
+        {
+          "index": "1.2",
+          "title": "Percentiles",
+          "keyFlag": false,
+          "explanation": "Un percentile P donne la valeur en dessous de laquelle se trouvent P% des données. Utile pour comprendre la dispersion au-delà de l'écart-type.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "state['Murder.Rate'].quantile([0.05, 0.25, 0.5, 0.75, 0.95])"
+          }
+        },
+        {
+          "index": "1.3",
+          "title": "Boxplot — visualiser la distribution",
+          "keyFlag": false,
+          "explanation": "Le boxplot résume une distribution via ses percentiles (Q1, médiane, Q3) et met en évidence les valeurs extrêmes (points isolés au-delà des \"moustaches\").",
+          "code": {
+            "tag": "PYTHON",
+            "content": "ax = (state['Population'] / 1_000_000).plot.box()\nax.set_ylabel('Population (millions)')"
+          }
+        },
+        {
+          "index": "1.4",
+          "title": "Scatterplot — corrélation entre deux variables",
+          "keyFlag": false,
+          "explanation": "Visualise la relation entre deux variables numériques. Ici, les rendements journaliers de deux actions (ATT et Verizon) : si le nuage de points suit une diagonale montante, la corrélation est positive.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "ax = telecom.plot.scatter(x='T', y='VZ', figsize=(4, 4), marker='$\\u25EF$')\nax.set_xlabel('ATT (T)')\nax.set_ylabel('Verizon (VZ)')\nax.axhline(0, color='grey', lw=1)\nax.axvline(0, color='grey', lw=1)"
+          }
+        },
+        {
+          "index": "1.5",
+          "title": "Hexbin — visualiser de très grands volumes de points",
+          "keyFlag": false,
+          "explanation": "Quand un scatterplot classique devient illisible (des milliers de points superposés), le hexbin regroupe les points en hexagones colorés selon leur densité.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "ax = kc_tax0.plot.hexbin(x='SqFtTotLiving', y='TaxAssessedValue',\n                          gridsize=30, sharex=False, figsize=(5, 4))\nax.set_xlabel('Finished Square Feet')\nax.set_ylabel('Tax-Assessed Value')"
+          }
+        },
+        {
+          "index": "1.6",
+          "title": "Table croisée (pivot table) — deux variables catégorielles",
+          "keyFlag": false,
+          "explanation": "Croise deux variables catégorielles pour compter les occurrences de chaque combinaison — ex : la note de crédit (<code>grade</code>) contre le statut du prêt (<code>status</code>).",
+          "code": {
+            "tag": "PYTHON",
+            "content": "crosstab = lc_loans.pivot_table(index='grade', columns='status',\n                                 aggfunc=lambda x: len(x), margins=True)\n\ndf = crosstab.loc['A':'G', :].copy()\ndf.loc[:, 'Charged Off':'Late'] = df.loc[:, 'Charged Off':'Late'].div(\n    df['All'], axis=0)   # conversion en pourcentages par ligne"
+          }
+        }
+      ]
+    },
+    {
+      "number": "02",
+      "accent": "orange",
+      "title": "Échantillonnage & distributions",
+      "subtitle": "scipy.stats, sklearn.utils.resample — incertitude statistique",
+      "open": false,
+      "concepts": [
+        {
+          "index": "2.1",
+          "title": "Théorème central limite (TCL)",
+          "keyFlag": false,
+          "explanation": "En moyennant des échantillons de plus en plus grands, la distribution des moyennes se rapproche d'une courbe en cloche (normale) — même si les données d'origine ne le sont pas.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "sample_data = pd.DataFrame({'income': loans_income.sample(1000), 'type': 'Data'})\nsample_mean_05 = pd.DataFrame({\n    'income': [loans_income.sample(5).mean() for _ in range(1000)],\n    'type': 'Mean of 5'})\nsample_mean_20 = pd.DataFrame({\n    'income': [loans_income.sample(20).mean() for _ in range(1000)],\n    'type': 'Mean of 20'})\n\nresults = pd.concat([sample_data, sample_mean_05, sample_mean_20])\n\ng = sns.FacetGrid(results, col='type', col_wrap=1, height=2, aspect=2)\ng.map(plt.hist, 'income', range=[0, 200000], bins=40)"
+          },
+          "note": "Plus la taille de l'échantillon moyenné augmente (5 → 20), plus l'histogramme se resserre et devient symétrique."
+        },
+        {
+          "index": "2.2",
+          "title": "Le Bootstrap — rééchantillonner pour estimer l'incertitude",
+          "keyFlag": false,
+          "explanation": "Le bootstrap tire au hasard, <i>avec remise</i>, des échantillons de même taille que les données d'origine, pour estimer la variabilité d'une statistique (ici la médiane) sans formule mathématique.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "results = []\nfor nrepeat in range(1000):\n    sample = resample(loans_income)\n    results.append(sample.median())\nresults = pd.Series(results)\n\nprint('Bootstrap Statistics:')\nprint(f'original: {loans_income.median()}')\nprint(f'bias: {results.mean() - loans_income.median()}')\nprint(f'std. error: {results.std()}')"
+          }
+        },
+        {
+          "index": "2.3",
+          "title": "QQ-Plot — tester la normalité d'une distribution",
+          "keyFlag": false,
+          "explanation": "Compare la distribution des données à une distribution normale théorique. Si les points suivent la diagonale, les données sont proches d'une loi normale ; s'ils s'en écartent aux extrémités, la distribution a des \"queues épaisses\" (long-tailed).",
+          "code": {
+            "tag": "PYTHON",
+            "content": "# cas d'une distribution normale\nfig, ax = plt.subplots(figsize=(4, 4))\nnorm_sample = stats.norm.rvs(size=100)\nstats.probplot(norm_sample, plot=ax)\n\n# cas réel : rendements de l'action Netflix (distribution à queue épaisse)\nnflx = sp500_px.NFLX\nnflx = np.diff(np.log(nflx[nflx > 0]))\nfig, ax = plt.subplots(figsize=(4, 4))\nstats.probplot(nflx, plot=ax)"
+          }
+        },
+        {
+          "index": "2.4",
+          "title": "Génération de données selon une loi (ex : Weibull)",
+          "keyFlag": false,
+          "explanation": "Pour simuler des durées de vie ou des délais de panne, on utilise des lois adaptées comme Weibull, qui modélise un taux de défaillance changeant dans le temps.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "# 100 durées de vie simulées, forme=1.5, échelle=5000\nstats.weibull_min.rvs(1.5, scale=5000, size=100)"
+          }
+        }
+      ]
+    },
+    {
+      "number": "03",
+      "accent": "teal",
+      "title": "Tests de significativité",
+      "subtitle": "scipy.stats — A/B testing, p-value, ANOVA, Chi²",
+      "open": false,
+      "concepts": [
+        {
+          "index": "3.1",
+          "title": "Test de permutation — comparer deux groupes sans hypothèse théorique",
+          "keyFlag": false,
+          "explanation": "On mélange (permute) aléatoirement toutes les observations entre les deux groupes des milliers de fois, pour voir si la différence observée est plus grande que ce que produirait le simple hasard.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "mean_a = session_times[session_times.Page == 'Page A'].Time.mean()\nmean_b = session_times[session_times.Page == 'Page B'].Time.mean()\nobserved_diff = mean_b - mean_a\n\ndef perm_fun(x, nA, nB):\n    n = nA + nB\n    idx_b = set(np.random.choice(range(n), nB, replace=False))\n    idx_a = set(range(n)) - idx_b\n    return x.loc[list(idx_b)].mean() - x.loc[list(idx_a)].mean()\n\nperm_diffs = [perm_fun(session_times.Time, nA, nB) for _ in range(1000)]\n\nfig, ax = plt.subplots(figsize=(5, 5))\nax.hist(perm_diffs, bins=11, rwidth=0.9)\nax.axvline(x=observed_diff, color='black', lw=2)\n\n# proportion des permutations qui dépassent la différence observée = p-value approx.\nprint(np.mean([diff > observed_diff for diff in perm_diffs]))"
+          }
+        },
+        {
+          "index": "3.2",
+          "title": "t-test — comparer deux moyennes (version formule)",
+          "keyFlag": false,
+          "explanation": "Alternative plus rapide au test de permutation quand les hypothèses statistiques (normalité, variance) sont raisonnables.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "res = stats.ttest_ind(session_times[session_times.Page == 'Page A'].Time,\n                       session_times[session_times.Page == 'Page B'].Time,\n                       equal_var=False)\nprint(f'p-value for single sided test: {res.pvalue / 2:.4f}')"
+          }
+        },
+        {
+          "index": "3.3",
+          "title": "ANOVA par permutation — comparer 3+ groupes",
+          "keyFlag": false,
+          "explanation": "Généralise le test de permutation à plus de deux groupes : on mesure la variance entre les moyennes des groupes et on compare à ce que produirait un mélange aléatoire.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "observed_variance = four_sessions.groupby('Page').mean().var()[0]\n\ndef perm_test(df):\n    df = df.copy()\n    df['Time'] = np.random.permutation(df['Time'].values)\n    return df.groupby('Page').mean().var()[0]\n\nperm_variance = [perm_test(four_sessions) for _ in range(3000)]\nprint('Pr(Prob)', np.mean([var > observed_variance for var in perm_variance]))"
+          }
+        },
+        {
+          "index": "3.4",
+          "title": "Test du Chi² — association entre variables catégorielles",
+          "keyFlag": false,
+          "explanation": "Teste si deux variables catégorielles (ex : version de page vs clic/non-clic) sont statistiquement liées ou indépendantes.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "chisq, pvalue, df, expected = stats.chi2_contingency(clicks)\nprint(f'Observed chi2: {chisq:.4f}')\nprint(f'p-value: {pvalue:.4f}')"
+          }
+        }
+      ]
+    },
+    {
+      "number": "04",
+      "accent": "orange",
+      "title": "Régression et prédiction",
+      "subtitle": "sklearn.linear_model, statsmodels — modéliser une valeur continue",
+      "open": false,
+      "concepts": [
+        {
+          "index": "4.1",
+          "title": "Régression linéaire simple",
+          "keyFlag": false,
+          "explanation": "Modélise une variable cible (ex : capacité pulmonaire PEFR) en fonction d'une seule variable explicative (ex : exposition à la poussière).",
+          "code": {
+            "tag": "PYTHON",
+            "content": "predictors = ['Exposure']\noutcome = 'PEFR'\n\nmodel = LinearRegression()\nmodel.fit(lung[predictors], lung[outcome])\n\nprint(f'Intercept: {model.intercept_:.3f}')\nprint(f'Coefficient Exposure: {model.coef_[0]:.3f}')"
+          }
+        },
+        {
+          "index": "4.2",
+          "title": "Régression linéaire multiple + variables catégorielles",
+          "keyFlag": false,
+          "explanation": "Avec plusieurs prédicteurs, il faut convertir les variables catégorielles (ex : type de propriété) en variables numériques 0/1 avant d'entraîner le modèle.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "predictors = ['SqFtTotLiving', 'SqFtLot', 'Bathrooms', 'Bedrooms', 'BldgGrade',\n              'PropertyType', 'NbrLivingUnits', 'SqFtFinBasement', 'YrBuilt',\n              'YrRenovated', 'NewConstruction']\n\nX = pd.get_dummies(house[predictors], drop_first=True)\nX['NewConstruction'] = [1 if nc else 0 for nc in X['NewConstruction']]\n\nhouse_full = sm.OLS(house[outcome], X.assign(const=1))\nresults = house_full.fit()\nresults.summary()   # affiche coefficients, R², p-values..."
+          }
+        },
+        {
+          "index": "4.3",
+          "title": "Variables factices (dummy variables)",
+          "keyFlag": false,
+          "explanation": "<code>get_dummies</code> transforme une colonne catégorielle en plusieurs colonnes binaires. <code>drop_first=True</code> évite la redondance (multicolinéarité) avec l'ordonnée à l'origine du modèle.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "pd.get_dummies(house['PropertyType']).head()\npd.get_dummies(house['PropertyType'], drop_first=True).head()"
+          }
+        },
+        {
+          "index": "4.4",
+          "title": "Interactions entre variables",
+          "keyFlag": false,
+          "explanation": "Une interaction capture le fait que l'effet d'une variable sur y dépend du niveau d'une autre (ex : l'effet de la surface sur le prix dépend du quartier).",
+          "code": {
+            "tag": "PYTHON",
+            "content": "model = smf.ols(\n    formula='AdjSalePrice ~ SqFtTotLiving*ZipGroup + SqFtLot + '\n            'Bathrooms + Bedrooms + BldgGrade + PropertyType',\n    data=house)\nresults = model.fit()\nresults.summary()"
+          }
+        },
+        {
+          "index": "4.5",
+          "title": "Diagnostics — détecter les valeurs influentes",
+          "keyFlag": false,
+          "explanation": "Certains points (outliers) peuvent fausser fortement la droite de régression. Le \"hat value\" et la distance de Cook mesurent l'influence de chaque observation sur le modèle.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "influence = OLSInfluence(result_98105)\nfig, ax = plt.subplots(figsize=(5, 5))\nax.axhline(-2.5, linestyle='--', color='C1')\nax.axhline(2.5, linestyle='--', color='C1')\nax.scatter(influence.hat_matrix_diag, influence.resid_studentized_internal,\n           s=1000 * np.sqrt(influence.cooks_distance[0]), alpha=0.5)\nax.set_xlabel('hat values')\nax.set_ylabel('studentized residuals')"
+          }
+        },
+        {
+          "index": "4.6",
+          "title": "Modèles additifs généralisés (GAM) — capturer la non-linéarité",
+          "keyFlag": false,
+          "explanation": "Quand la relation entre X et y n'est pas une droite, un GAM ajuste des courbes lisses (splines) pour chaque variable.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "predictors = ['SqFtTotLiving', 'SqFtLot', 'Bathrooms', 'Bedrooms', 'BldgGrade']\noutcome = 'AdjSalePrice'\nX = house_98105[predictors].values\ny = house_98105[outcome]\n\ngam = LinearGAM(s(0, n_splines=12) + l(1) + l(2) + l(3) + l(4))\ngam.gridsearch(X, y)"
+          }
+        }
+      ]
+    },
+    {
+      "number": "05",
+      "accent": "teal",
+      "title": "Classification",
+      "subtitle": "sklearn.naive_bayes, sklearn.linear_model, sklearn.metrics",
+      "open": false,
+      "concepts": [
+        {
+          "index": "5.1",
+          "title": "Naive Bayes",
+          "keyFlag": false,
+          "explanation": "Suppose (naïvement) que les variables prédictives sont indépendantes entre elles, et applique le théorème de Bayes pour estimer la probabilité de chaque classe.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "predictors = ['purpose_', 'home_', 'emp_len_']\noutcome = 'outcome'\nX = pd.get_dummies(loan_data[predictors], prefix='', prefix_sep='')\ny = loan_data[outcome]\n\nnaive_model = MultinomialNB(alpha=0.01, fit_prior=True)\nnaive_model.fit(X, y)\n\n# prédire une nouvelle observation\nnew_loan = X.loc[146:146, :]\nprint('predicted class: ', naive_model.predict(new_loan)[0])\nprobabilities = pd.DataFrame(naive_model.predict_proba(new_loan))"
+          }
+        },
+        {
+          "index": "5.2",
+          "title": "Analyse discriminante linéaire (LDA)",
+          "keyFlag": false,
+          "explanation": "Trouve la combinaison linéaire des variables qui sépare le mieux les classes (ici : prêt remboursé vs défaut).",
+          "code": {
+            "tag": "PYTHON",
+            "content": "predictors = ['borrower_score', 'payment_inc_ratio']\noutcome = 'outcome'\n\nX = loan3000[predictors]\ny = loan3000[outcome]\n\nloan_lda = LinearDiscriminantAnalysis()\nloan_lda.fit(X, y)\npd.DataFrame(loan_lda.scalings_, index=X.columns)   # poids de chaque variable"
+          }
+        },
+        {
+          "index": "5.3",
+          "title": "Régression logistique",
+          "keyFlag": false,
+          "explanation": "Modélise directement la probabilité d'appartenance à une classe via la fonction logistique. Les paramètres <code>penalty</code>/<code>C</code> contrôlent la régularisation (anti-surapprentissage).",
+          "code": {
+            "tag": "PYTHON",
+            "content": "predictors = ['payment_inc_ratio', 'purpose_', 'home_', 'emp_len_', 'borrower_score']\noutcome = 'outcome'\nX = pd.get_dummies(loan_data[predictors], prefix='', prefix_sep='', drop_first=True)\ny = loan_data[outcome]\n\nlogit_reg = LogisticRegression(penalty='l2', C=1e42, solver='liblinear')\nlogit_reg.fit(X, y)"
+          }
+        },
+        {
+          "index": "5.4",
+          "title": "Matrice de confusion, précision, rappel",
+          "keyFlag": false,
+          "explanation": "La matrice de confusion croise prédictions et réalité. La précision mesure la fiabilité des prédictions positives ; le rappel mesure la capacité à détecter tous les vrais positifs.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "conf_mat = confusion_matrix(y, logit_reg.predict(X))\nprint('Precision', conf_mat[0, 0] / sum(conf_mat[:, 0]))\nprint('Recall', conf_mat[0, 0] / sum(conf_mat[0, :]))\nprint('Specificity', conf_mat[1, 1] / sum(conf_mat[1, :]))\n\nprecision_recall_fscore_support(y, logit_reg.predict(X),\n                                 labels=['default', 'paid off'])"
+          }
+        },
+        {
+          "index": "5.5",
+          "title": "Courbe ROC et AUC",
+          "keyFlag": false,
+          "explanation": "La courbe ROC visualise le compromis entre détecter les vrais positifs et éviter les faux positifs à différents seuils de décision. L'AUC (aire sous la courbe) résume la performance globale du modèle en un seul chiffre (1 = parfait, 0.5 = hasard).",
+          "code": {
+            "tag": "PYTHON",
+            "content": "fpr, tpr, thresholds = roc_curve(y, logit_reg.predict_proba(X)[:, 0],\n                                  pos_label='default')\nroc_df = pd.DataFrame({'recall': tpr, 'specificity': 1 - fpr})\n\nax = roc_df.plot(x='specificity', y='recall', figsize=(4, 4), legend=False)\nax.set_ylim(0, 1); ax.set_xlim(1, 0)\nax.plot((1, 0), (0, 1))\n\n# score AUC\nprint(roc_auc_score([1 if yi == 'default' else 0 for yi in y],\n                     logit_reg.predict_proba(X)[:, 0]))"
+          }
+        }
+      ]
+    },
+    {
+      "number": "06",
+      "accent": "orange",
+      "title": "Machine learning statistique",
+      "subtitle": "sklearn.neighbors, tree, ensemble, xgboost",
+      "open": false,
+      "concepts": [
+        {
+          "index": "6.1",
+          "title": "K-Nearest Neighbors (KNN)",
+          "keyFlag": false,
+          "explanation": "Classe une nouvelle observation selon la majorité de ses K voisins les plus proches dans les données d'entraînement.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "predictors = ['payment_inc_ratio', 'dti']\noutcome = 'outcome'\n\nnewloan = loan200.loc[0:0, predictors]\nX = loan200.loc[1:, predictors]\ny = loan200.loc[1:, outcome]\n\nknn = KNeighborsClassifier(n_neighbors=20)\nknn.fit(X, y)\nknn.predict(newloan)"
+          }
+        },
+        {
+          "index": "6.2",
+          "title": "Standardisation — indispensable avant KNN",
+          "keyFlag": false,
+          "explanation": "Si une variable a une échelle beaucoup plus grande qu'une autre (ex : un solde en dollars vs un ratio), elle dominera artificiellement le calcul de distance. La standardisation (z-score) met toutes les variables sur la même échelle.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "scaler = preprocessing.StandardScaler()\nscaler.fit(X * 1.0)\n\nX_std = scaler.transform(X * 1.0)"
+          }
+        },
+        {
+          "index": "6.3",
+          "title": "Arbre de décision",
+          "keyFlag": false,
+          "explanation": "Partitionne récursivement les données selon les variables qui séparent le mieux les classes, jusqu'à atteindre des groupes homogènes (feuilles).",
+          "code": {
+            "tag": "PYTHON",
+            "content": "predictors = ['borrower_score', 'payment_inc_ratio']\noutcome = 'outcome'\n\nX = loan3000[predictors]\ny = loan3000[outcome]\n\nloan_tree = DecisionTreeClassifier(random_state=1, criterion='entropy',\n                                    min_impurity_decrease=0.003)\nloan_tree.fit(X, y)"
+          }
+        },
+        {
+          "index": "6.4",
+          "title": "Random Forest — moyenner de nombreux arbres",
+          "keyFlag": false,
+          "explanation": "Entraîne des centaines d'arbres sur des échantillons bootstrap différents et moyenne leurs prédictions. Réduit fortement la variance par rapport à un seul arbre.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "predictors = ['borrower_score', 'payment_inc_ratio']\noutcome = 'outcome'\n\nX = loan3000[predictors]\ny = loan3000[outcome]\n\nrf = RandomForestClassifier(n_estimators=500, random_state=1, oob_score=True)\nrf.fit(X, y)\n\n# importance de chaque variable dans le modèle\nimportances = rf.feature_importances_"
+          }
+        },
+        {
+          "index": "6.5",
+          "title": "XGBoost — boosting de gradient",
+          "keyFlag": false,
+          "explanation": "Construit les arbres séquentiellement : chaque nouvel arbre corrige les erreurs des précédents. Très performant, mais plus sensible au surapprentissage — nécessite une bonne régularisation.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "predictors = ['borrower_score', 'payment_inc_ratio']\noutcome = 'outcome'\n\nX = loan3000[predictors]\ny = loan3000[outcome]\n\nxgb = XGBClassifier(objective='binary:logistic', subsample=0.63)\nxgb.fit(X, y)"
+          }
+        },
+        {
+          "index": "6.6",
+          "title": "Validation croisée pour choisir les hyperparamètres",
+          "keyFlag": false,
+          "explanation": "On teste plusieurs combinaisons d'hyperparamètres (ex : taux d'apprentissage, profondeur des arbres) sur plusieurs découpages des données pour choisir la combinaison la plus robuste.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "idx = np.random.choice(range(5), size=len(X), replace=True)\nerror = []\nfor eta, max_depth in product([0.1, 0.5, 0.9], [3, 6, 9]):\n    xgb = XGBClassifier(objective='binary:logistic', n_estimators=250,\n                         max_depth=max_depth, learning_rate=eta)\n    cv_error = []\n    for k in range(5):\n        fold_idx = idx == k\n        train_X, train_y = X.loc[~fold_idx], y[~fold_idx]\n        valid_X, valid_y = X.loc[fold_idx], y[fold_idx]\n\n        xgb.fit(train_X, train_y)\n        pred = xgb.predict_proba(valid_X)[:, 1]\n        cv_error.append(np.mean(abs(valid_y - pred) > 0.5))\n    error.append({'eta': eta, 'max_depth': max_depth,\n                   'avg_error': np.mean(cv_error)})"
+          }
+        }
+      ]
+    },
+    {
+      "number": "07",
+      "accent": "teal",
+      "title": "Apprentissage non supervisé",
+      "subtitle": "sklearn.decomposition, sklearn.cluster, scipy.cluster",
+      "open": false,
+      "concepts": [
+        {
+          "index": "7.1",
+          "title": "Analyse en composantes principales (PCA)",
+          "keyFlag": false,
+          "explanation": "Transforme des variables corrélées (ex : les cours de deux actions pétrolières) en nouvelles variables non corrélées, ordonnées par quantité de variance expliquée.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "pcs = PCA(n_components=2)\npcs.fit(oil_px)\nloadings = pd.DataFrame(pcs.components_, columns=oil_px.columns)\nloadings"
+          }
+        },
+        {
+          "index": "7.2",
+          "title": "K-means — regrouper en K clusters",
+          "keyFlag": false,
+          "explanation": "Répartit les observations en K groupes en minimisant la distance entre chaque point et le centre de son cluster. Nécessite de choisir K à l'avance.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "columns = ['loan_amnt', 'annual_inc', 'revol_bal', 'open_acc', 'dti', 'revol_util']\ndf = defaults[columns]\n\n# standardiser avant le clustering (essentiel, comme pour KNN)\nscaler = preprocessing.StandardScaler()\ndf0 = scaler.fit_transform(df * 1.0)\n\nkmeans = KMeans(n_clusters=4, random_state=1).fit(df0)\ncounts = Counter(kmeans.labels_)   # taille de chaque cluster\n\ncenters = pd.DataFrame(scaler.inverse_transform(kmeans.cluster_centers_),\n                        columns=columns)"
+          }
+        },
+        {
+          "index": "7.3",
+          "title": "Classification hiérarchique — dendrogramme",
+          "keyFlag": false,
+          "explanation": "Construit une hiérarchie de clusters imbriqués, du plus fin (chaque point seul) au plus large (tout regroupé). Le dendrogramme visualise cette hiérarchie sous forme d'arbre.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "fig, ax = plt.subplots(figsize=(5, 5))\ndendrogram(Z, labels=df.index, ax=ax, color_threshold=0)\nplt.xticks(rotation=90)\nax.set_ylabel('distance')\n\n# découper l'arbre en 4 clusters précis\nmemb = fcluster(Z, 4, criterion='maxclust')\nmemb = pd.Series(memb, index=df.index)"
+          }
+        },
+        {
+          "index": "7.4",
+          "title": "Clustering basé sur un modèle (mélange de gaussiennes)",
+          "keyFlag": false,
+          "explanation": "Suppose que les données proviennent d'un mélange de plusieurs distributions normales, et estime leurs paramètres (moyennes, covariances) plutôt que de simplement minimiser une distance.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "print('Mean')\nprint(mclust.means_)\nprint('Covariances')\nprint(mclust.covariances_)"
+          }
+        }
+      ]
+    }
+  ]
+}

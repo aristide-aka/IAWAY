@@ -1,0 +1,20 @@
+[
+  {
+    "id": "practical-statistics",
+    "title": "Practical Statistics for Data Scientists",
+    "authors": "Peter Bruce, Andrew Bruce, Peter Gedeck",
+    "description": "50+ concepts essentiels de statistique appliqués à la data science : exploration, échantillonnage, tests, régression, classification, ML et non supervisé.",
+    "chapterCount": 8,
+    "accentTheme": "teal-orange",
+    "dateAdded": "2026-08-08"
+  },
+  {
+    "id": "hands-on-ml",
+    "title": "Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow",
+    "authors": "Aurélien Géron",
+    "description": "14 chapitres du Machine Learning classique (Scikit-Learn) au Deep Learning (Keras/TensorFlow), avec le code exact du livre pour chaque notion.",
+    "chapterCount": 15,
+    "accentTheme": "teal-orange-violet",
+    "dateAdded": "2026-08-08"
+  }
+]

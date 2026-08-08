@@ -1,0 +1,665 @@
+{
+  "id": "hands-on-ml",
+  "title": "Hands-On Machine Learning<br>with Scikit-Learn, Keras &amp; TensorFlow",
+  "eyebrow": "GUIDE DÉTAILLÉ A → Z",
+  "description": "Aurélien Géron — 14 chapitres, du Machine Learning \"classique\" (Scikit-Learn) au Deep Learning (Keras / TensorFlow), avec explications approfondies en français et le vrai code du livre.",
+  "howToRead": "Commence par la section 00 (prérequis), puis déplie les chapitres dans l'ordre. Le badge 🔑 repère les concepts les plus utilisés dans le métier — ceux qu'on retrouve constamment en dehors de ce livre.",
+  "chapters": [
+    {
+      "number": "00",
+      "accent": "prereq",
+      "title": "Prérequis — à lire avant tout le reste",
+      "subtitle": "Librairies, jeux de données et schémas récurrents",
+      "open": true,
+      "concepts": [
+        {
+          "index": "00.1",
+          "title": "Les deux \"mondes\" du livre",
+          "keyFlag": false,
+          "explanation": "Le livre est coupé en deux parties qui répondent à deux besoins différents. La <b>Partie I</b> (chapitres 1 à 9) utilise <code>Scikit-Learn</code>, une librairie pensée pour le Machine Learning \"classique\" : des algorithmes rapides à entraîner sur des données tabulaires (des tableaux avec des lignes et des colonnes), comme prédire un prix ou classer un email.\n\nLa <b>Partie II</b> (chapitres 10 à 14) bascule vers <code>Keras</code> et <code>TensorFlow</code>, deux outils pensés pour les réseaux de neurones et le Deep Learning. Ces outils deviennent nécessaires quand les données sont non structurées (images, texte, son) et qu'on a besoin d'énormément de puissance de calcul et de données pour obtenir de bons résultats.",
+          "code": {
+            "tag": "PARTIE I — CHAPITRES 1 à 9",
+            "content": "import sklearn      # Machine Learning \"classique\" : régression, arbres, SVM, clustering..."
+          }
+        },
+        {
+          "index": "00.1b",
+          "title": "Imports Deep Learning (Partie II)",
+          "keyFlag": false,
+          "explanation": "À partir du chapitre 10, ce sont ces deux imports qui reviennent systématiquement à la place de <code>sklearn</code>.",
+          "code": {
+            "tag": "PARTIE II — CHAPITRES 10 à 14",
+            "content": "from tensorflow import keras   # Deep Learning : réseaux de neurones\nimport tensorflow as tf"
+          }
+        },
+        {
+          "index": "00.2",
+          "title": "Imports Scikit-Learn utilisés dans le guide (Partie I)",
+          "keyFlag": false,
+          "explanation": "Ces imports ne sont jamais répétés dans chaque exemple de code plus loin (comme dans le livre) — les revoilà une bonne fois pour toutes, regroupés par grande famille d'usage.",
+          "code": {
+            "tag": "PYTHON — IMPORTS PARTIE I",
+            "content": "import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\nfrom sklearn.model_selection import (train_test_split, StratifiedShuffleSplit,\n                                      cross_val_score, cross_val_predict,\n                                      GridSearchCV)\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.compose import ColumnTransformer\n\nfrom sklearn.linear_model import (LinearRegression, SGDRegressor, SGDClassifier,\n                                   Ridge, Lasso, ElasticNet, LogisticRegression)\nfrom sklearn.svm import SVC, LinearSVC\nfrom sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, export_graphviz\nfrom sklearn.ensemble import (VotingClassifier, BaggingClassifier,\n                               RandomForestClassifier, AdaBoostClassifier,\n                               GradientBoostingRegressor)\nfrom sklearn.decomposition import PCA, IncrementalPCA, KernelPCA\nfrom sklearn.cluster import KMeans, DBSCAN\nfrom sklearn.mixture import GaussianMixture\n\nfrom sklearn.metrics import (confusion_matrix, precision_score, recall_score,\n                              roc_curve, mean_squared_error, accuracy_score)"
+          }
+        },
+        {
+          "index": "00.3",
+          "title": "Lexique des jeux de données — le \"qui est qui\"",
+          "keyFlag": false,
+          "explanation": "Le livre réutilise les mêmes variables d'un chapitre à l'autre sans toujours les redéfinir. Voici ce qu'elles contiennent concrètement, pour ne jamais être perdu face à un nom de variable :",
+          "code": {
+            "tag": "TOUS LES JEUX DE DONNÉES, CHAPITRE PAR CHAPITRE",
+            "content": "# --- CHAPITRES 1-2 — PROJET IMMOBILIER ---\nhousing            # 1 ligne = 1 district de Californie : revenu médian, population, prix médian...\nhousing_prepared   # housing après nettoyage + encodage (prêt pour un modèle)\nhousing_labels     # la colonne cible : median_house_value (le prix à prédire)\n\n# --- CHAPITRE 3 — MNIST ---\nmnist              # 70 000 images de chiffres manuscrits (0 à 9), 28×28 pixels\nX, y               # X = pixels de chaque image ; y = le chiffre correspondant (0-9)\ny_train_5          # version simplifiée de y : True si le chiffre est un 5, False sinon\n\n# --- CHAPITRES 4-6 — IRIS & DONNÉES SYNTHÉTIQUES ---\niris               # le jeu classique des fleurs iris : longueur/largeur des pétales → espèce\nX, y               # réutilisé partout : X = variables prédictives, y = cible (générique)\n\n# --- CHAPITRES 10+ — DEEP LEARNING ---\nfashion_mnist                        # 70 000 images de vêtements (t-shirt, chaussure...), alternative à MNIST\nX_train_full, y_train_full           # toutes les données d'entraînement disponibles\nX_train, y_train                     # sous-ensemble réellement utilisé pour entraîner\nX_valid, y_valid                     # mis de côté pour surveiller l'entraînement (validation)\nX_test, y_test                       # mis de côté pour l'évaluation finale, jamais vu pendant l'entraînement"
+          },
+          "note": "Convention constante dans tout le livre : <code>X</code> = les données d'entrée (features), <code>y</code> = ce qu'on cherche à prédire (target). Les suffixes <code>_train</code> / <code>_valid</code> / <code>_test</code> désignent toujours les 3 découpages classiques d'un projet ML : entraîner, régler les réglages, puis évaluer honnêtement une seule fois à la fin."
+        },
+        {
+          "index": "00.4",
+          "title": "Le schéma Scikit-Learn — à repérer partout (Partie I)",
+          "keyFlag": false,
+          "explanation": "Quasiment tous les algorithmes de la Partie I s'utilisent exactement de la même façon, quel que soit ce qu'ils font en coulisses. Une fois ce schéma en tête, n'importe quel bout de code Scikit-Learn devient lisible, même un algorithme jamais vu avant.",
+          "code": {
+            "tag": "SCHÉMA TYPE — SCIKIT-LEARN",
+            "content": "model = UnModele(...)      # 1. on choisit et configure un algorithme\nmodel.fit(X_train, y_train) # 2. on l'entraîne sur les données\nmodel.predict(X_new)        # 3. on prédit sur de nouvelles données"
+          }
+        },
+        {
+          "index": "00.5",
+          "title": "Le schéma Keras — à repérer partout (Partie II)",
+          "keyFlag": false,
+          "explanation": "À partir du chapitre 10, un réseau de neurones se construit et s'entraîne toujours selon ces 3 étapes, qui remplacent le simple <code>fit()</code>/<code>predict()</code> de Scikit-Learn par quelque chose d'un peu plus détaillé, car il y a plus de réglages à faire (fonction de perte, optimiseur, nombre de passages sur les données...).",
+          "code": {
+            "tag": "SCHÉMA TYPE — KERAS",
+            "content": "model = keras.models.Sequential([...])     # 1. empiler les couches du réseau\n\nmodel.compile(loss=..., optimizer=..., metrics=[...])   # 2. configurer l'entraînement\n\nmodel.fit(X_train, y_train, epochs=..., validation_data=(X_valid, y_valid))  # 3. entraîner"
+          },
+          "note": "\"Epoch\" = un passage complet sur toutes les données d'entraînement. Un entraînement dure généralement plusieurs dizaines d'epochs : à chaque epoch, le réseau ajuste un peu plus ses poids internes pour réduire son erreur."
+        }
+      ]
+    },
+    {
+      "number": "01",
+      "accent": "teal",
+      "title": "Panorama du Machine Learning",
+      "subtitle": "Qu'est-ce que le ML, et à quoi ça ressemble en code",
+      "open": false,
+      "partLabel": "◆ PARTIE I — MACHINE LEARNING CLASSIQUE (SCIKIT-LEARN)",
+      "intro": "Ce chapitre pose le vocabulaire de base qui structure tout le reste du livre : qu'est-ce qu'un modèle \"apprend\" réellement, quelles sont les grandes familles d'algorithmes, et pourquoi un modèle qui fonctionne parfaitement sur ses données d'entraînement peut quand même être mauvais (overfitting). Pas de gros bloc de code ici, à part un exemple d'ouverture qui donne le ton de tout ce qui suit.",
+      "concepts": [
+        {
+          "index": "1.1",
+          "title": "Premier modèle de bout en bout",
+          "keyFlag": false,
+          "explanation": "L'exemple d'ouverture du livre : prédire la satisfaction de vie d'un pays à partir de son PIB par habitant, avec une régression linéaire toute simple. L'idée est de montrer que, malgré tout le vocabulaire impressionnant du domaine, un projet ML se résume souvent à un enchaînement très court : on charge des données, on les visualise pour voir s'il y a une tendance, on choisit un modèle adapté à cette tendance, on l'entraîne, puis on l'utilise pour prédire sur du nouveau.\n\nCe squelette (charger → préparer → entraîner → prédire) revient tout le long du livre, quel que soit l'algorithme utilisé derrière.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "import matplotlib.pyplot as plt\nimport numpy as np\nimport pandas as pd\nimport sklearn.linear_model\n\n# charger les données\noecd_bli = pd.read_csv(\"oecd_bli_2015.csv\", thousands=',')\ngdp_per_capita = pd.read_csv(\"gdp_per_capita.csv\", thousands=',', delimiter='\\t',\n                              encoding='latin1', na_values=\"n/a\")\n\n# préparer les données (fusionner les deux sources)\ncountry_stats = prepare_country_stats(oecd_bli, gdp_per_capita)\nX = np.c_[country_stats[\"GDP per capita\"]]\ny = np.c_[country_stats[\"Life satisfaction\"]]\n\n# visualiser\ncountry_stats.plot(kind='scatter', x=\"GDP per capita\", y='Life satisfaction')\nplt.show()\n\n# choisir et entraîner un modèle\nmodel = sklearn.linear_model.LinearRegression()\nmodel.fit(X, y)\n\n# prédire pour un nouveau pays (Chypre)\nX_new = [[22587]]  # PIB/habitant de Chypre\nprint(model.predict(X_new))  # -> [[5.96]]"
+          },
+          "note": "On y voit déjà le schéma universel présenté en section 00.4 : charger → préparer → visualiser → <code>fit()</code> → <code>predict()</code>. Retiens juste cette structure, le reste du livre ne fait que remplacer <code>LinearRegression()</code> par des modèles plus sophistiqués."
+        }
+      ]
+    },
+    {
+      "number": "02",
+      "accent": "orange",
+      "title": "Projet Machine Learning de bout en bout",
+      "subtitle": "Le projet complet : prix de l'immobilier en Californie",
+      "open": false,
+      "intro": "C'est le chapitre le plus important du livre pour la pratique : il déroule les 8 étapes d'un vrai projet ML, de la récupération des données jusqu'au déploiement. Chaque outil vu ici (découpage train/test, gestion des valeurs manquantes, pipeline, recherche d'hyperparamètres) sera réutilisé dans quasiment tous les chapitres suivants — c'est la boîte à outils de base de tout data scientist.",
+      "concepts": [
+        {
+          "index": "2.1",
+          "title": "Créer un jeu de test",
+          "keyFlag": "essentiel partout",
+          "explanation": "La toute première règle du Machine Learning : on ne doit jamais évaluer un modèle sur les données qui ont servi à l'entraîner — sinon on mesure sa capacité à \"réciter par cœur\", pas à généraliser sur du nouveau. On met donc de côté un pourcentage des données (souvent 20%) qu'on ne touche plus jusqu'à l'évaluation finale.\n\n<code>train_test_split</code> découpe aléatoirement les données. La <code>StratifiedShuffleSplit</code> fait la même chose mais en respectant les proportions d'une catégorie importante (ici, le niveau de revenu) : sans ça, un découpage purement aléatoire pourrait par malchance sur-représenter les riches ou les pauvres dans le jeu de test, et fausser l'évaluation finale.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.model_selection import train_test_split\n\ntrain_set, test_set = train_test_split(housing, test_size=0.2, random_state=42)\n\n# version stratifiée (respecte les proportions d'une catégorie clé)\nhousing[\"income_cat\"] = pd.cut(housing[\"median_income\"],\n                                bins=[0., 1.5, 3.0, 4.5, 6., np.inf],\n                                labels=[1, 2, 3, 4, 5])\n\nfrom sklearn.model_selection import StratifiedShuffleSplit\nsplit = StratifiedShuffleSplit(n_splits=1, test_size=0.2, random_state=42)\nfor train_index, test_index in split.split(housing, housing[\"income_cat\"]):\n    strat_train_set = housing.loc[train_index]\n    strat_test_set = housing.loc[test_index]"
+          }
+        },
+        {
+          "index": "2.2",
+          "title": "Traiter les valeurs manquantes",
+          "keyFlag": false,
+          "explanation": "Dans la vraie vie, les jeux de données ont presque toujours des trous (un capteur qui a bugué, un champ de formulaire laissé vide...). La plupart des algorithmes de ML ne savent pas gérer une case vide : il faut la remplir avant. <code>SimpleImputer</code> automatise ce remplissage — ici avec la médiane de chaque colonne, un choix robuste car peu sensible aux valeurs extrêmes.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.impute import SimpleImputer\n\nimputer = SimpleImputer(strategy=\"median\")\nhousing_num = housing.drop(\"ocean_proximity\", axis=1)  # colonne texte à part\nimputer.fit(housing_num)"
+          }
+        },
+        {
+          "index": "2.3",
+          "title": "Pipeline complet — tout enchaîner automatiquement",
+          "keyFlag": "essentiel partout",
+          "explanation": "Un projet réel enchaîne toujours plusieurs étapes de préparation (imputer les trous, créer de nouvelles colonnes, standardiser les échelles...). Faire ça \"à la main\" est source d'erreurs, et surtout risque d'appliquer différemment les transformations entre le jeu d'entraînement et le jeu de test. Un <code>Pipeline</code> encapsule toute cette chaîne de transformations dans un seul objet réutilisable et fiable.\n\nLe <code>ColumnTransformer</code> va plus loin : il applique un pipeline différent aux colonnes numériques (mise à l'échelle) et aux colonnes catégorielles (encodage en 0/1), puis recolle proprement le tout en un seul tableau prêt pour un modèle.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nnum_pipeline = Pipeline([\n    ('imputer', SimpleImputer(strategy=\"median\")),\n    ('attribs_adder', CombinedAttributesAdder()),\n    ('std_scaler', StandardScaler()),\n])\n\nfrom sklearn.compose import ColumnTransformer\n\nnum_attribs = list(housing_num)\ncat_attribs = [\"ocean_proximity\"]\n\nfull_pipeline = ColumnTransformer([\n    (\"num\", num_pipeline, num_attribs),\n    (\"cat\", OneHotEncoder(), cat_attribs),\n])\n\nhousing_prepared = full_pipeline.fit_transform(housing)"
+          }
+        },
+        {
+          "index": "2.4",
+          "title": "Chercher les meilleurs hyperparamètres",
+          "keyFlag": "essentiel partout",
+          "explanation": "Un \"hyperparamètre\" est un réglage du modèle qu'on choisit soi-même avant l'entraînement (ex : le nombre d'arbres dans une forêt), par opposition aux paramètres que le modèle apprend tout seul. Bien choisir ces réglages fait souvent une différence de performance plus grande que le choix de l'algorithme lui-même.\n\n<code>GridSearchCV</code> teste automatiquement toutes les combinaisons d'hyperparamètres fournies, en utilisant la validation croisée (entraîner et évaluer plusieurs fois sur des sous-parties différentes des données) pour juger chaque combinaison de façon fiable plutôt que sur un seul découpage qui pourrait être chanceux ou malchanceux.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.model_selection import GridSearchCV\n\nparam_grid = [\n    {'n_estimators': [3, 10, 30], 'max_features': [2, 4, 6, 8]},\n    {'bootstrap': [False], 'n_estimators': [3, 10], 'max_features': [2, 3, 4]},\n]\n\nforest_reg = RandomForestRegressor()\n\ngrid_search = GridSearchCV(forest_reg, param_grid, cv=5,\n                            scoring='neg_mean_squared_error',\n                            return_train_score=True)\ngrid_search.fit(housing_prepared, housing_labels)"
+          }
+        }
+      ]
+    },
+    {
+      "number": "03",
+      "accent": "teal",
+      "title": "Classification",
+      "subtitle": "MNIST : reconnaître des chiffres manuscrits",
+      "open": false,
+      "intro": "Ce chapitre introduit les métriques de performance pour la classification — un point crucial car une métrique naïve comme \"% de bonnes réponses\" (accuracy) peut être totalement trompeuse dès que les classes sont déséquilibrées (ex : détecter une maladie rare). Ces métriques (précision, rappel, ROC) reviennent dans quasiment tous les problèmes de classification, ML classique ou Deep Learning.",
+      "concepts": [
+        {
+          "index": "3.1",
+          "title": "Charger MNIST",
+          "keyFlag": false,
+          "explanation": "MNIST est le jeu de données \"hello world\" du Machine Learning : 70 000 images de chiffres manuscrits, chacune réduite à un vecteur de 784 nombres (l'intensité de chacun de ses 28×28 pixels). C'est un excellent premier terrain de jeu car les données sont propres et le problème est simple à comprendre intuitivement.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.datasets import fetch_openml\nmnist = fetch_openml('mnist_784', version=1)\n\nX, y = mnist[\"data\"], mnist[\"target\"]\nX.shape   # (70000, 784) -> 70 000 images de 28×28 = 784 pixels"
+          }
+        },
+        {
+          "index": "3.2",
+          "title": "Entraîner un classifieur binaire (\"est-ce un 5 ?\")",
+          "keyFlag": false,
+          "explanation": "Pour simplifier, le livre commence par un problème à 2 réponses possibles (est-ce un 5, oui ou non ?) avant d'attaquer les 10 classes. Le <code>SGDClassifier</code> apprend en ajustant ses paramètres exemple par exemple plutôt qu'en regardant tout le jeu de données d'un coup — ce qui le rend capable de traiter des jeux de données énormes, voire des flux de données en continu.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.linear_model import SGDClassifier\n\nsgd_clf = SGDClassifier(random_state=42)\nsgd_clf.fit(X_train, y_train_5)"
+          }
+        },
+        {
+          "index": "3.3",
+          "title": "Matrice de confusion, précision, rappel",
+          "keyFlag": "essentiel partout",
+          "explanation": "<code>cross_val_predict</code> obtient une prédiction \"propre\" pour chaque exemple d'entraînement : le modèle qui prédit n'a jamais vu cet exemple précis pendant son propre apprentissage (il a été entraîné sur les autres parties). Cela permet d'évaluer honnêtement sans avoir besoin de sacrifier un vrai jeu de test.\n\nLa matrice de confusion croise ce que le modèle a prédit avec la réalité. De là se déduisent deux métriques complémentaires : la <b>précision</b> (\"quand le modèle dit oui, a-t-il raison ?\") et le <b>rappel</b> (\"parmi tous les vrais cas positifs, combien le modèle en a-t-il trouvé ?\"). Il y a presque toujours un compromis entre les deux : améliorer l'un dégrade souvent l'autre.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.model_selection import cross_val_predict\nfrom sklearn.metrics import confusion_matrix, precision_score, recall_score\n\ny_train_pred = cross_val_predict(sgd_clf, X_train, y_train_5, cv=3)\n\nconfusion_matrix(y_train_5, y_train_pred)\n# array([[53057,  1522],   -> vrais négatifs, faux positifs\n#        [ 1325,  4096]])  -> faux négatifs, vrais positifs\n\nprecision_score(y_train_5, y_train_pred)   # 0.729\nrecall_score(y_train_5, y_train_pred)      # 0.756"
+          }
+        },
+        {
+          "index": "3.4",
+          "title": "Courbe ROC",
+          "keyFlag": false,
+          "explanation": "La courbe ROC visualise à quel point un classifieur arrive à distinguer les deux classes, à tous les seuils de décision possibles simultanément (plutôt qu'à un seul seuil fixe comme la matrice de confusion). Plus la courbe se rapproche du coin supérieur gauche, meilleur est le modèle ; la diagonale représente un modèle qui devine au hasard.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.metrics import roc_curve\n\nfpr, tpr, thresholds = roc_curve(y_train_5, y_scores)\n\ndef plot_roc_curve(fpr, tpr, label=None):\n    plt.plot(fpr, tpr, linewidth=2, label=label)\n    plt.plot([0, 1], [0, 1], 'k--')\n\nplot_roc_curve(fpr, tpr)"
+          }
+        }
+      ]
+    },
+    {
+      "number": "04",
+      "accent": "orange",
+      "title": "Entraîner des modèles",
+      "subtitle": "Régression linéaire, descente de gradient, régularisation",
+      "open": false,
+      "intro": "Ce chapitre soulève le capot : comment un modèle \"apprend\"-il concrètement ? La réponse tourne presque toujours autour de la <b>descente de gradient</b> — un mécanisme qui ajuste progressivement les paramètres du modèle pour réduire son erreur. C'est LE mécanisme qu'on retrouvera, décuplé, derrière absolument tout le Deep Learning dans la Partie II. Comprendre ce chapitre en profondeur aide à comprendre tout le reste du livre.",
+      "concepts": [
+        {
+          "index": "4.1",
+          "title": "L'équation normale — trouver la solution exacte",
+          "keyFlag": false,
+          "explanation": "Pour une régression linéaire, il existe (par chance) une formule mathématique directe qui donne d'un coup les meilleurs coefficients possibles, sans avoir besoin d'itérer ni de deviner. C'est rapide sur peu de variables, mais devient très lent quand le nombre de variables explose — d'où l'intérêt de la descente de gradient pour les cas plus gros.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "X_b = np.c_[np.ones((100, 1)), X]  # ajoute x0 = 1 pour le biais\ntheta_best = np.linalg.inv(X_b.T.dot(X_b)).dot(X_b.T).dot(y)"
+          }
+        },
+        {
+          "index": "4.2",
+          "title": "Descente de gradient stochastique (SGD)",
+          "keyFlag": "cœur du Deep Learning",
+          "explanation": "Au lieu de résoudre directement, on part de paramètres au hasard et on les ajuste petit à petit, à chaque exemple, dans la direction qui réduit le plus l'erreur (comme descendre une pente les yeux fermés, un pas à la fois). C'est plus lent à converger que l'équation normale, mais ça marche même quand il y a des millions de variables ou d'exemples — c'est exactement ce principe qui entraîne les réseaux de neurones plus tard dans le livre.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.linear_model import SGDRegressor\n\nsgd_reg = SGDRegressor(max_iter=1000, tol=1e-3, penalty=None, eta0=0.1)\nsgd_reg.fit(X, y.ravel())"
+          }
+        },
+        {
+          "index": "4.3",
+          "title": "Ridge, Lasso, Elastic Net — régulariser pour éviter le surapprentissage",
+          "keyFlag": false,
+          "explanation": "Un modèle avec trop de liberté (trop de variables, coefficients trop grands) risque de \"coller\" aux détails et au bruit des données d'entraînement plutôt que d'apprendre la vraie tendance générale — c'est le surapprentissage (overfitting). La régularisation consiste à pénaliser artificiellement les coefficients trop grands pour forcer le modèle à rester plus simple et plus généralisable.\n\nRidge (pénalité L2) réduit tous les coefficients en douceur sans jamais les annuler complètement. Lasso (pénalité L1) peut carrément mettre certains coefficients à zéro — il fait donc automatiquement une sélection des variables les plus utiles. Elastic Net mélange les deux approches.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.linear_model import Ridge, Lasso, ElasticNet\n\nridge_reg = Ridge(alpha=1, solver=\"cholesky\")\nridge_reg.fit(X, y)\n\nlasso_reg = Lasso(alpha=0.1)\nlasso_reg.fit(X, y)\n\nelastic_net = ElasticNet(alpha=0.1, l1_ratio=0.5)   # l1_ratio = mélange Ridge/Lasso\nelastic_net.fit(X, y)"
+          }
+        },
+        {
+          "index": "4.4",
+          "title": "Régression logistique & Softmax",
+          "keyFlag": "essentiel partout",
+          "explanation": "Malgré son nom, la régression logistique sert à <i>classer</i>, pas à prédire une valeur continue : elle calcule une probabilité d'appartenance à une classe (entre 0 et 1) plutôt qu'un simple oui/non brutal. Avec <code>multi_class=\"multinomial\"</code>, elle devient la régression Softmax, sa généralisation à plus de deux classes — le même mécanisme qui sert de couche de sortie dans la quasi-totalité des réseaux de neurones de classification vus plus tard dans le livre.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.linear_model import LogisticRegression\n\nX = iris[\"data\"][:, 3:]                       # largeur des pétales\ny = (iris[\"target\"] == 2).astype(np.int)      # 1 si Iris-Virginica\n\nlog_reg = LogisticRegression()\nlog_reg.fit(X, y)\n\n# version multi-classes (Softmax)\nX = iris[\"data\"][:, (2, 3)]\ny = iris[\"target\"]\nsoftmax_reg = LogisticRegression(multi_class=\"multinomial\", solver=\"lbfgs\", C=10)\nsoftmax_reg.fit(X, y)"
+          }
+        }
+      ]
+    },
+    {
+      "number": "05",
+      "accent": "teal",
+      "title": "Support Vector Machines",
+      "subtitle": "Séparer les classes avec la plus grande marge possible",
+      "open": false,
+      "intro": "Les SVM ont dominé le Machine Learning pendant près de 20 ans avant l'explosion du Deep Learning, et restent aujourd'hui un choix redoutablement efficace sur des jeux de données de taille petite à moyenne, notamment en classification de texte ou en bio-informatique.",
+      "concepts": [
+        {
+          "index": "5.1",
+          "title": "SVM linéaire",
+          "keyFlag": false,
+          "explanation": "Contrairement à la régression logistique qui trace une frontière \"acceptable\", un SVM cherche spécifiquement la frontière qui laisse la plus grande marge possible entre les deux classes — intuitivement, la séparation la plus \"confortable\" et donc la plus robuste face à de nouvelles données. Toujours standardiser les données avant (<code>StandardScaler</code>), car un SVM est très sensible à l'échelle des variables.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import LinearSVC\n\nsvm_clf = Pipeline([\n    (\"scaler\", StandardScaler()),\n    (\"linear_svc\", LinearSVC(C=1, loss=\"hinge\")),\n])\nsvm_clf.fit(X, y)"
+          }
+        },
+        {
+          "index": "5.2",
+          "title": "Noyau polynomial — séparer des données non linéaires",
+          "keyFlag": false,
+          "explanation": "Beaucoup de données réelles ne sont pas séparables par une simple ligne droite. Le \"kernel trick\" (astuce du noyau) est une technique mathématique qui permet à un SVM de tracer des frontières complexes et non linéaires, sans jamais avoir à calculer explicitement de nouvelles dimensions — ce qui serait bien trop coûteux en calcul. C'est une des idées les plus élégantes du ML classique.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.svm import SVC\n\npoly_kernel_svm_clf = Pipeline([\n    (\"scaler\", StandardScaler()),\n    (\"svm_clf\", SVC(kernel=\"poly\", degree=3, coef0=1, C=5))\n])\npoly_kernel_svm_clf.fit(X, y)"
+          }
+        }
+      ]
+    },
+    {
+      "number": "06",
+      "accent": "orange",
+      "title": "Arbres de décision",
+      "subtitle": "Des règles de décision lisibles par un humain",
+      "open": false,
+      "intro": "Les arbres de décision sont rarement utilisés seuls en production (ils surapprennent facilement), mais ils sont la brique de base de presque toutes les méthodes d'ensemble vues au chapitre suivant (Random Forest, Gradient Boosting, XGBoost) qui, elles, dominent très souvent les compétitions de Machine Learning sur données tabulaires. Comprendre un arbre isolé est donc indispensable avant de comprendre une forêt.",
+      "concepts": [
+        {
+          "index": "6.1",
+          "title": "Entraîner et visualiser un arbre",
+          "keyFlag": false,
+          "explanation": "Un arbre de décision fonctionne comme un jeu des 20 questions : il pose une série de questions simples (\"largeur du pétale < 0.8 ?\") qui découpent progressivement les données en groupes de plus en plus homogènes, jusqu'à arriver à une classe finale. Son gros avantage est d'être totalement interprétable : on peut littéralement lire et comprendre pourquoi il a pris chaque décision, contrairement à un réseau de neurones qui reste une \"boîte noire\".\n\n<code>export_graphviz</code> génère un fichier visualisable de l'arbre entraîné, pour voir concrètement l'enchaînement de questions qu'il a appris.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.datasets import load_iris\nfrom sklearn.tree import DecisionTreeClassifier, export_graphviz\n\niris = load_iris()\nX = iris.data[:, 2:]   # longueur et largeur des pétales\ny = iris.target\n\ntree_clf = DecisionTreeClassifier(max_depth=2)\ntree_clf.fit(X, y)\n\nexport_graphviz(\n    tree_clf,\n    out_file=\"iris_tree.dot\",\n    feature_names=iris.feature_names[2:],\n    class_names=iris.target_names,\n    rounded=True,\n    filled=True\n)"
+          },
+          "note": "<code>max_depth</code> est le principal hyperparamètre de régularisation : sans limite de profondeur, un arbre de décision continue de poser des questions jusqu'à isoler chaque exemple individuellement, ce qui colle parfaitement aux données d'entraînement mais généralise très mal (surapprentissage)."
+        }
+      ]
+    },
+    {
+      "number": "07",
+      "accent": "teal",
+      "title": "Méthodes d'ensemble & Random Forests",
+      "subtitle": "Combiner plusieurs modèles pour de meilleures prédictions",
+      "open": false,
+      "intro": "L'idée centrale de ce chapitre — \"la sagesse des foules\" appliquée au ML — est probablement l'une des idées les plus rentables du domaine : combiner plusieurs modèles individuellement imparfaits produit presque toujours un résultat plus robuste que le meilleur modèle pris seul. Random Forest, en particulier, reste à ce jour l'un des algorithmes les plus utilisés en entreprise sur données tabulaires, pour son excellent rapport performance/simplicité.",
+      "concepts": [
+        {
+          "index": "7.1",
+          "title": "Vote entre plusieurs modèles différents",
+          "keyFlag": false,
+          "explanation": "L'approche la plus simple : entraîner plusieurs algorithmes complètement différents (ici logistique, forêt aléatoire, SVM) sur les mêmes données, puis les faire \"voter\" pour la prédiction finale. Même des modèles individuellement moyens peuvent, ensemble, surpasser chacun d'entre eux pris isolément — à condition que leurs erreurs ne soient pas toutes corrélées entre elles.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.ensemble import VotingClassifier, RandomForestClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.svm import SVC\n\nlog_clf = LogisticRegression()\nrnd_clf = RandomForestClassifier()\nsvm_clf = SVC()\n\nvoting_clf = VotingClassifier(\n    estimators=[('lr', log_clf), ('rf', rnd_clf), ('svc', svm_clf)],\n    voting='hard')\nvoting_clf.fit(X_train, y_train)"
+          }
+        },
+        {
+          "index": "7.2",
+          "title": "Bagging — entraîner le même modèle sur des sous-échantillons",
+          "keyFlag": false,
+          "explanation": "Plutôt que de varier l'algorithme, on peut varier les données : on entraîne le même modèle (souvent un arbre) des centaines de fois, chaque fois sur un tirage aléatoire différent des données (avec remise), puis on moyenne toutes les prédictions. Ça réduit fortement la variance du modèle final — c'est-à-dire sa sensibilité aux petites variations dans les données d'entraînement.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.ensemble import BaggingClassifier\nfrom sklearn.tree import DecisionTreeClassifier\n\nbag_clf = BaggingClassifier(\n    DecisionTreeClassifier(), n_estimators=500,\n    max_samples=100, bootstrap=True, n_jobs=-1)\nbag_clf.fit(X_train, y_train)\ny_pred = bag_clf.predict(X_test)"
+          }
+        },
+        {
+          "index": "7.3",
+          "title": "Random Forest & importance des variables",
+          "keyFlag": "très utilisé en entreprise",
+          "explanation": "Une Random Forest est un bagging d'arbres de décision, avec un ingrédient supplémentaire : à chaque question posée, chaque arbre n'a le droit de considérer qu'un sous-ensemble aléatoire des variables. Ça force les arbres à être plus différents les uns des autres, ce qui améliore encore la qualité du vote final. Bonus pratique très apprécié : le modèle peut dire lui-même quelles variables ont le plus contribué à ses décisions (<code>feature_importances_</code>), ce qui est précieux pour comprendre un phénomène, pas seulement le prédire.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.ensemble import RandomForestClassifier\n\nrnd_clf = RandomForestClassifier(n_estimators=500, max_leaf_nodes=16, n_jobs=-1)\nrnd_clf.fit(X_train, y_train)\n\n# importance de chaque variable\nfor name, score in zip(iris[\"feature_names\"], rnd_clf.feature_importances_):\n    print(name, score)"
+          }
+        },
+        {
+          "index": "7.4",
+          "title": "AdaBoost & Gradient Boosting avec arrêt anticipé",
+          "keyFlag": "gagne souvent Kaggle",
+          "explanation": "Le boosting change de philosophie par rapport au bagging : au lieu d'entraîner les modèles indépendamment puis de voter, on les entraîne en séquence, chacun se concentrant spécifiquement sur les erreurs commises par le précédent. Le résultat est souvent plus précis que le bagging, mais aussi plus sensible au surapprentissage si on pousse la séquence trop loin. C'est le principe derrière XGBoost et LightGBM, très présents dans les compétitions de data science sur données tabulaires.\n\n<code>staged_predict</code> permet d'observer l'erreur du modèle après chaque nouvel arbre ajouté, et donc de trouver le nombre d'arbres optimal (ni trop peu, ni trop, ce qui provoquerait un surapprentissage) sans avoir à tout réentraîner à chaque fois.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.ensemble import AdaBoostClassifier, GradientBoostingRegressor\n\nada_clf = AdaBoostClassifier(\n    DecisionTreeClassifier(max_depth=1), n_estimators=200,\n    algorithm=\"SAMME.R\", learning_rate=0.5)\nada_clf.fit(X_train, y_train)\n\n# Gradient Boosting + arrêt anticipé (early stopping)\ngbrt = GradientBoostingRegressor(max_depth=2, n_estimators=120)\ngbrt.fit(X_train, y_train)\n\nerrors = [mean_squared_error(y_val, y_pred)\n          for y_pred in gbrt.staged_predict(X_val)]\nbst_n_estimators = np.argmin(errors)   # nombre d'arbres optimal\n\ngbrt_best = GradientBoostingRegressor(max_depth=2, n_estimators=bst_n_estimators)\ngbrt_best.fit(X_train, y_train)"
+          }
+        }
+      ]
+    },
+    {
+      "number": "08",
+      "accent": "orange",
+      "title": "Réduction de dimensionnalité",
+      "subtitle": "PCA et variantes — compresser les données sans trop perdre",
+      "open": false,
+      "intro": "Quand le nombre de variables devient très grand (des centaines, des milliers de pixels par exemple), les algorithmes deviennent lents, gourmands en mémoire, et parfois même moins performants — c'est la \"malédiction de la dimensionnalité\". Ce chapitre présente des techniques pour compresser intelligemment les données en gardant l'essentiel de l'information, à la fois pour accélérer l'entraînement et pour permettre de visualiser des données à 2 ou 3 dimensions.",
+      "concepts": [
+        {
+          "index": "8.1",
+          "title": "PCA — projeter sur les axes de plus grande variance",
+          "keyFlag": "très utilisé",
+          "explanation": "La PCA (analyse en composantes principales) trouve les nouveaux axes qui capturent le plus possible de la variabilité des données, puis projette les données dessus. C'est comme prendre une photo d'un objet 3D sous l'angle qui révèle le plus de détails, plutôt qu'un angle qui l'aplatit. Ces nouveaux axes ne correspondent à aucune variable d'origine, mais capturent l'essentiel de l'information avec beaucoup moins de dimensions.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.decomposition import PCA\n\npca = PCA(n_components=2)\nX2D = pca.fit_transform(X)\n\npca.explained_variance_ratio_\n# array([0.84, 0.15]) -> 84% de la variance sur le 1er axe, 15% sur le 2e"
+          }
+        },
+        {
+          "index": "8.2",
+          "title": "Choisir automatiquement le nombre de dimensions",
+          "keyFlag": false,
+          "explanation": "Plutôt que de choisir arbitrairement \"je réduis à 50 dimensions\", on peut demander directement de conserver un pourcentage donné de l'information (variance) d'origine, et laisser l'algorithme calculer le nombre de dimensions nécessaire pour y arriver — 95% est un choix courant qui permet souvent de diviser le nombre de variables par 5 ou 10 sans perte notable de performance.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "# conserver 95% de la variance, sans choisir le nombre à la main\npca = PCA(n_components=0.95)\nX_reduced = pca.fit_transform(X_train)"
+          }
+        },
+        {
+          "index": "8.3",
+          "title": "PCA incrémentale & PCA à noyau",
+          "keyFlag": false,
+          "explanation": "L'<code>IncrementalPCA</code> traite les données par petits lots successifs plutôt que d'un coup — indispensable quand le jeu de données est trop gros pour tenir entièrement en mémoire vive. Le <code>KernelPCA</code> réutilise l'astuce du noyau vue au chapitre 5 (SVM) pour effectuer des projections non linéaires, capables de \"dérouler\" des données enroulées sur elles-mêmes qu'une PCA classique ne saurait pas simplifier correctement.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.decomposition import IncrementalPCA, KernelPCA\n\ninc_pca = IncrementalPCA(n_components=154)\nfor X_batch in np.array_split(X_train, 100):\n    inc_pca.partial_fit(X_batch)\nX_reduced = inc_pca.transform(X_train)\n\nrbf_pca = KernelPCA(n_components=2, kernel=\"rbf\", gamma=0.04)\nX_reduced = rbf_pca.fit_transform(X)"
+          }
+        }
+      ]
+    },
+    {
+      "number": "09",
+      "accent": "teal",
+      "title": "Apprentissage non supervisé",
+      "subtitle": "K-Means, DBSCAN, mélanges de gaussiennes",
+      "open": false,
+      "intro": "Jusqu'ici, tous les algorithmes avaient besoin d'un \"y\" — une bonne réponse connue à l'avance pour apprendre. Ce chapitre change complètement de logique : le clustering cherche des groupes naturels dans des données qui n'ont aucune étiquette. Très utilisé en pratique pour la segmentation de clientèle, la détection d'anomalies (fraude, panne machine) ou comme étape de prétraitement avant un autre modèle.",
+      "concepts": [
+        {
+          "index": "9.1",
+          "title": "K-Means",
+          "keyFlag": "très utilisé",
+          "explanation": "L'algorithme de clustering le plus simple et le plus répandu : on choisit à l'avance un nombre de groupes k, et l'algorithme positionne k \"centres\" puis assigne chaque point au centre le plus proche, en ajustant les centres jusqu'à stabilisation. Rapide et efficace, mais il faut connaître (ou deviner) k à l'avance, et il suppose des clusters de forme plutôt ronde et de taille comparable.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.cluster import KMeans\n\nk = 5\nkmeans = KMeans(n_clusters=k)\ny_pred = kmeans.fit_predict(X)"
+          }
+        },
+        {
+          "index": "9.2",
+          "title": "DBSCAN — clustering par densité (détecte les anomalies)",
+          "keyFlag": false,
+          "explanation": "Contrairement à K-Means, DBSCAN n'a pas besoin de connaître le nombre de clusters à l'avance : il regroupe les points qui sont suffisamment proches et denses les uns des autres, et laisse volontairement de côté ceux qui sont isolés. Ce sous-produit gratuit — la détection des points isolés — en fait un outil naturel pour repérer des anomalies (label <code>-1</code>) sans même chercher explicitement à en trouver.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.cluster import DBSCAN\n\ndbscan = DBSCAN(eps=0.05, min_samples=5)\ndbscan.fit(X)\n\ndbscan.labels_   # -1 = considéré comme anomalie"
+          }
+        },
+        {
+          "index": "9.3",
+          "title": "Mélange de gaussiennes (Gaussian Mixture)",
+          "keyFlag": false,
+          "explanation": "Une approche plus \"statistique\" du clustering : au lieu d'assigner chaque point à un cluster de façon rigide, on suppose que les données proviennent d'un mélange de plusieurs distributions normales superposées, et on estime les paramètres (centre, forme) de chacune. Cette souplesse permet de gérer des clusters de formes elliptiques et de tailles très différentes, ce que K-Means ne sait pas bien faire.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from sklearn.mixture import GaussianMixture\n\ngm = GaussianMixture(n_components=3, n_init=10)\ngm.fit(X)\n\ngm.weights_   # poids de chaque composante\ngm.means_     # centre de chaque composante"
+          }
+        }
+      ]
+    },
+    {
+      "number": "10",
+      "accent": "part2",
+      "title": "Introduction aux réseaux de neurones avec Keras",
+      "subtitle": "Construire son premier réseau de neurones",
+      "open": false,
+      "partLabel": "◆ PARTIE II — RÉSEAUX DE NEURONES & DEEP LEARNING (KERAS / TENSORFLOW)",
+      "intro": "Bascule officielle vers le Deep Learning. L'intuition centrale : un réseau de neurones est simplement un empilement de couches de régressions logistiques (vues au chapitre 4) connectées entre elles, chacune apprenant à détecter des motifs de plus en plus abstraits à partir des couches précédentes. Keras est l'outil qui rend cette construction presque aussi simple qu'assembler des Lego.",
+      "concepts": [
+        {
+          "index": "10.1",
+          "title": "Charger les données (Fashion MNIST)",
+          "keyFlag": false,
+          "explanation": "Fashion MNIST reprend exactement le même format que MNIST (70 000 images 28×28) mais avec des vêtements plutôt que des chiffres — un peu plus difficile, donc un meilleur test pour un vrai réseau de neurones.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "fashion_mnist = keras.datasets.fashion_mnist\n(X_train_full, y_train_full), (X_test, y_test) = fashion_mnist.load_data()"
+          }
+        },
+        {
+          "index": "10.2",
+          "title": "Construire le réseau (API Sequential)",
+          "keyFlag": "essentiel Deep Learning",
+          "explanation": "On empile les couches une par une, dans l'ordre où les données doivent les traverser. <code>Flatten</code> aplatit l'image 2D en un simple vecteur de nombres. Chaque <code>Dense</code> est une couche \"entièrement connectée\" où chaque neurone reçoit toutes les sorties de la couche précédente — le composant le plus basique d'un réseau de neurones. Les nombres (300, 100, 10) sont le nombre de neurones dans chaque couche ; ils diminuent généralement à mesure qu'on se rapproche de la sortie.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "model = keras.models.Sequential()\nmodel.add(keras.layers.Flatten(input_shape=[28, 28]))\nmodel.add(keras.layers.Dense(300, activation=\"relu\"))\nmodel.add(keras.layers.Dense(100, activation=\"relu\"))\nmodel.add(keras.layers.Dense(10, activation=\"softmax\"))"
+          }
+        },
+        {
+          "index": "10.3",
+          "title": "Compiler et entraîner",
+          "keyFlag": "essentiel Deep Learning",
+          "explanation": "\"Compiler\" un modèle Keras signifie lui préciser 3 choses : comment mesurer son erreur (<code>loss</code>), comment ajuster ses poids pour la réduire (<code>optimizer</code> — une variante de la descente de gradient du chapitre 4), et quelles métriques afficher pour suivre sa progression. Une fois compilé, <code>fit()</code> lance l'entraînement proprement dit sur plusieurs epochs, en surveillant en parallèle la performance sur un jeu de validation jamais utilisé pour ajuster les poids.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "model.compile(loss=\"sparse_categorical_crossentropy\",\n              optimizer=\"sgd\",\n              metrics=[\"accuracy\"])\n\nhistory = model.fit(X_train, y_train, epochs=30,\n                     validation_data=(X_valid, y_valid))"
+          }
+        },
+        {
+          "index": "10.4",
+          "title": "API Functional — pour des architectures plus complexes",
+          "keyFlag": false,
+          "explanation": "L'API Sequential ne permet qu'un empilement linéaire, couche après couche. L'API Functional permet des architectures plus riches : plusieurs entrées, plusieurs sorties, des connexions qui sautent des couches (comme la \"Wide & Deep\" ci-dessous, qui envoie l'entrée à la fois directement à la sortie et à travers des couches cachées). Chaque couche est appelée comme une simple fonction sur la sortie de la précédente.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "input_ = keras.layers.Input(shape=X_train.shape[1:])\nhidden1 = keras.layers.Dense(30, activation=\"relu\")(input_)\nhidden2 = keras.layers.Dense(30, activation=\"relu\")(hidden1)\nconcat = keras.layers.Concatenate()([input_, hidden2])\noutput = keras.layers.Dense(1)(concat)\nmodel = keras.models.Model(inputs=[input_], outputs=[output])"
+          }
+        },
+        {
+          "index": "10.5",
+          "title": "Callbacks — sauvegarder et arrêter automatiquement",
+          "keyFlag": false,
+          "explanation": "Un entraînement peut durer des heures : les callbacks automatisent la surveillance pendant que ça tourne. <code>ModelCheckpoint</code> sauvegarde régulièrement le modèle sur le disque (utile si le programme plante). <code>EarlyStopping</code> interrompt l'entraînement dès que la performance sur le jeu de validation stagne — une façon très concrète de mettre en pratique la régularisation par arrêt anticipé déjà vue au chapitre 4.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "checkpoint_cb = keras.callbacks.ModelCheckpoint(\"my_keras_model.h5\",\n                                                 save_best_only=True)\nearly_stopping_cb = keras.callbacks.EarlyStopping(patience=10,\n                                                   restore_best_weights=True)\n\nhistory = model.fit(X_train, y_train, epochs=100,\n                     validation_data=(X_valid, y_valid),\n                     callbacks=[checkpoint_cb, early_stopping_cb])"
+          },
+          "note": "<code>patience=10</code> : l'entraînement s'arrête si la performance sur le jeu de validation ne s'améliore plus pendant 10 epochs d'affilée — inutile de fixer un petit nombre d'epochs à l'avance, on peut viser large et laisser le callback couper au bon moment."
+        }
+      ]
+    },
+    {
+      "number": "11",
+      "accent": "part2",
+      "title": "Entraîner des réseaux profonds",
+      "subtitle": "Résoudre les problèmes des réseaux profonds",
+      "open": false,
+      "intro": "Empiler beaucoup de couches (un réseau \"profond\") pose des problèmes pratiques bien réels : l'entraînement peut devenir instable, très lent, ou le modèle peut surapprendre massivement faute de régularisation adaptée. Ce chapitre est une boîte à outils de techniques, chacune développée pour répondre à un problème précis rencontré par les chercheurs en pratique — sans elles, les réseaux vraiment profonds n'auraient jamais fonctionné de façon fiable.",
+      "concepts": [
+        {
+          "index": "11.1",
+          "title": "Initialisation He & LeakyReLU",
+          "keyFlag": false,
+          "explanation": "Si les poids d'un réseau démarrent mal initialisés, le signal peut s'amplifier ou s'éteindre en traversant les couches (gradients qui explosent ou disparaissent), rendant l'apprentissage impossible. L'initialisation \"He\" choisit une échelle de départ adaptée à la taille des couches pour limiter ce risque. LeakyReLU est une variante de l'activation ReLU qui laisse toujours passer un tout petit signal même pour les valeurs négatives, évitant que des neurones ne se \"bloquent\" définitivement pendant l'entraînement.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "leaky_relu = keras.layers.LeakyReLU(alpha=0.2)\nlayer = keras.layers.Dense(10, activation=leaky_relu,\n                            kernel_initializer=\"he_normal\")"
+          }
+        },
+        {
+          "index": "11.2",
+          "title": "Batch Normalization",
+          "keyFlag": "très utilisé",
+          "explanation": "Ajoutée entre les couches, cette technique normalise automatiquement les valeurs qui circulent dans le réseau (les recentre et les remet à une échelle stable) à chaque étape d'entraînement. Résultat concret : on peut utiliser des taux d'apprentissage plus élevés, l'entraînement converge plus vite, et le réseau devient globalement moins capricieux — c'est devenu un standard quasi systématique dans les réseaux profonds modernes.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "model = keras.models.Sequential([\n    keras.layers.Flatten(input_shape=[28, 28]),\n    keras.layers.BatchNormalization(),\n    keras.layers.Dense(300, activation=\"elu\", kernel_initializer=\"he_normal\"),\n    keras.layers.BatchNormalization(),\n    keras.layers.Dense(100, activation=\"elu\", kernel_initializer=\"he_normal\"),\n    keras.layers.BatchNormalization(),\n    keras.layers.Dense(10, activation=\"softmax\")\n])"
+          }
+        },
+        {
+          "index": "11.3",
+          "title": "Optimiseur Adam",
+          "keyFlag": "essentiel Deep Learning",
+          "explanation": "Adam est une version perfectionnée de la descente de gradient (chapitre 4) qui adapte automatiquement la vitesse d'apprentissage pour chaque paramètre individuellement, au lieu d'utiliser un seul taux fixe pour tout le réseau. C'est devenu le choix par défaut dans la grande majorité des projets de Deep Learning modernes, car il demande beaucoup moins de réglage manuel que le SGD classique tout en convergeant généralement plus vite.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "optimizer = keras.optimizers.Adam(lr=0.001, beta_1=0.9, beta_2=0.999)"
+          }
+        },
+        {
+          "index": "11.4",
+          "title": "Dropout — régularisation par désactivation aléatoire",
+          "keyFlag": "très utilisé",
+          "explanation": "À chaque étape d'entraînement, le Dropout désactive temporairement et aléatoirement un pourcentage de neurones (ici 20%). Ça force chaque neurone à devenir utile par lui-même plutôt que de trop dépendre de quelques autres neurones spécifiques — un peu comme entraîner une équipe où chaque joueur doit savoir jouer même en l'absence de certains coéquipiers. C'est l'une des techniques de régularisation les plus efficaces et les plus utilisées en Deep Learning, l'équivalent du Ridge/Lasso du chapitre 4 mais pour les réseaux de neurones.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "model = keras.models.Sequential([\n    keras.layers.Flatten(input_shape=[28, 28]),\n    keras.layers.Dropout(rate=0.2),\n    keras.layers.Dense(300, activation=\"elu\", kernel_initializer=\"he_normal\"),\n    keras.layers.Dropout(rate=0.2),\n    keras.layers.Dense(100, activation=\"elu\", kernel_initializer=\"he_normal\"),\n    keras.layers.Dropout(rate=0.2),\n    keras.layers.Dense(10, activation=\"softmax\")\n])"
+          }
+        }
+      ]
+    },
+    {
+      "number": "12",
+      "accent": "part2",
+      "title": "Modèles et entraînements personnalisés avec TensorFlow",
+      "subtitle": "Sortir du cadre standard de Keras",
+      "open": false,
+      "intro": "Keras couvre l'immense majorité des besoins courants, mais parfois il faut sortir du cadre standard : une fonction de perte inédite, une architecture non conventionnelle, une boucle d'entraînement sur-mesure. Ce chapitre descend d'un niveau, jusqu'à TensorFlow lui-même — le moteur de calcul sur lequel Keras est construit — pour comprendre ce qui se passe \"sous le capot\" et gagner en flexibilité.",
+      "concepts": [
+        {
+          "index": "12.1",
+          "title": "Les tenseurs — la brique de base de TensorFlow",
+          "keyFlag": false,
+          "explanation": "Un tenseur est la structure de données universelle de TensorFlow : il ressemble énormément à un tableau NumPy (avec une forme <code>shape</code> et un type <code>dtype</code>), sauf qu'il est optimisé pour tourner sur GPU et pour que TensorFlow puisse suivre automatiquement toutes les opérations effectuées dessus — ce qui est essentiel pour calculer des gradients ensuite.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "t = tf.constant([[1., 2., 3.], [4., 5., 6.]])\nt.shape   # TensorShape([2, 3])\nt.dtype   # tf.float32"
+          }
+        },
+        {
+          "index": "12.2",
+          "title": "Fonction de perte personnalisée",
+          "keyFlag": false,
+          "explanation": "Une fonction de perte (loss) mesure à quel point les prédictions du modèle sont éloignées de la réalité — c'est ce que la descente de gradient cherche à minimiser. Ici, la perte de Huber est un compromis entre deux comportements : elle pénalise doucement (comme une erreur quadratique) les petites erreurs, mais linéairement les grosses erreurs, ce qui la rend moins sensible aux valeurs aberrantes qu'une perte quadratique classique.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "def huber_fn(y_true, y_pred):\n    error = y_true - y_pred\n    is_small_error = tf.abs(error) < 1\n    squared_loss = tf.square(error) / 2\n    linear_loss = tf.abs(error) - 0.5\n    return tf.where(is_small_error, squared_loss, linear_loss)"
+          }
+        },
+        {
+          "index": "12.3",
+          "title": "GradientTape — calculer des gradients automatiquement",
+          "keyFlag": "cœur de TensorFlow",
+          "explanation": "C'est le mécanisme qui rend tout le Deep Learning possible en pratique : calculer à la main la dérivée d'une fonction avec des millions de paramètres serait infaisable. <code>tf.GradientTape</code> enregistre automatiquement toutes les opérations effectuées dans son bloc <code>with</code>, puis peut recalculer le gradient exact du résultat par rapport à n'importe quelle variable en une seule passe — c'est ce moteur (\"autodiff\") qui tourne en coulisses à chaque fois qu'on appelle <code>model.fit()</code> dans Keras.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "w1, w2 = tf.Variable(5.), tf.Variable(3.)\n\nwith tf.GradientTape() as tape:\n    z = f(w1, w2)\n\ngradients = tape.gradient(z, [w1, w2])"
+          }
+        }
+      ]
+    },
+    {
+      "number": "13",
+      "accent": "part2",
+      "title": "Charger et préparer les données avec TensorFlow",
+      "subtitle": "tf.data — traiter des jeux de données trop gros pour la RAM",
+      "open": false,
+      "intro": "Dans tous les chapitres précédents, les données tenaient confortablement en mémoire. En production, ce n'est presque jamais le cas : des téraoctets d'images ou de texte doivent être lus depuis le disque au fur et à mesure de l'entraînement, sans jamais tout charger d'un coup. L'API <code>tf.data</code> répond exactement à ce problème, avec des performances optimisées pour ne jamais laisser le GPU attendre les données.",
+      "concepts": [
+        {
+          "index": "13.1",
+          "title": "Créer et enchaîner des transformations",
+          "keyFlag": false,
+          "explanation": "Un <code>Dataset</code> représente une séquence de données, sans forcément tout charger immédiatement en mémoire. Chaque méthode appliquée (<code>repeat</code>, <code>batch</code>...) renvoie un nouveau dataset transformé, ce qui permet de chaîner plusieurs opérations à la suite de façon très lisible.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "X = tf.range(10)\ndataset = tf.data.Dataset.from_tensor_slices(X)\n\n# enchaîner : répéter puis grouper par lots\ndataset = dataset.repeat(3).batch(7)"
+          }
+        },
+        {
+          "index": "13.2",
+          "title": "Mélanger les données (shuffle)",
+          "keyFlag": false,
+          "explanation": "Présenter les exemples toujours dans le même ordre pendant l'entraînement peut biaiser l'apprentissage (le modèle pourrait apprendre un ordre plutôt qu'un vrai motif). <code>shuffle</code> maintient un \"tampon\" de taille fixe dans lequel il pioche au hasard, ce qui donne un ordre suffisamment aléatoire sans avoir besoin de charger tout le jeu de données en mémoire pour le mélanger.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "dataset = tf.data.Dataset.range(10).repeat(3)\ndataset = dataset.shuffle(buffer_size=5, seed=42).batch(7)"
+          }
+        },
+        {
+          "index": "13.3",
+          "title": "Pipeline complet — lire, mélanger, transformer, grouper, précharger",
+          "keyFlag": false,
+          "explanation": "C'est le schéma type d'un vrai pipeline de données en production, qui assemble toutes les briques précédentes. Le détail le plus important est <code>prefetch(1)</code> tout à la fin : pendant que le GPU entraîne le modèle sur un lot de données, le CPU prépare déjà le lot suivant en parallèle, au lieu d'attendre — ce qui évite de laisser le GPU (la ressource la plus chère) inactif entre deux lots.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "def csv_reader_dataset(filepaths, repeat=None, n_readers=5,\n                        shuffle_buffer_size=10000, batch_size=32):\n    dataset = tf.data.Dataset.list_files(filepaths).repeat(repeat)\n    dataset = dataset.interleave(\n        lambda filepath: tf.data.TextLineDataset(filepath).skip(1),\n        cycle_length=n_readers)\n    dataset = dataset.shuffle(shuffle_buffer_size)\n    dataset = dataset.map(preprocess)\n    dataset = dataset.batch(batch_size)\n    return dataset.prefetch(1)"
+          }
+        }
+      ]
+    },
+    {
+      "number": "14",
+      "accent": "part2",
+      "title": "Vision par ordinateur — réseaux convolutifs (CNN)",
+      "subtitle": "Reconnaissance d'image, de LeNet aux modèles pré-entraînés",
+      "open": false,
+      "intro": "Les CNN (réseaux convolutifs) sont l'architecture qui a déclenché l'explosion moderne du Deep Learning à partir de 2012, en pulvérisant les records de reconnaissance d'image. Leur idée clé : au lieu de connecter chaque pixel à chaque neurone (ce qui exploserait en nombre de paramètres et ignorerait la structure spatiale de l'image), on fait glisser de petits filtres réutilisables sur l'image pour détecter localement des motifs (contours, textures), puis on empile ces détections pour reconnaître des formes de plus en plus complexes.",
+      "concepts": [
+        {
+          "index": "14.1",
+          "title": "Couche de convolution",
+          "keyFlag": "essentiel vision par ordinateur",
+          "explanation": "Une couche <code>Conv2D</code> fait glisser un ensemble de petits filtres (ici 32 filtres de 3×3 pixels) sur toute l'image. Chaque filtre apprend à réagir fortement à un motif précis (un bord vertical, une texture...), où qu'il apparaisse dans l'image — c'est ce partage de paramètres sur toute l'image qui rend les CNN bien plus efficaces qu'un réseau dense classique pour traiter des images.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "conv = keras.layers.Conv2D(filters=32, kernel_size=3, strides=1,\n                            padding=\"SAME\", activation=\"relu\")"
+          }
+        },
+        {
+          "index": "14.2",
+          "title": "Un CNN complet",
+          "keyFlag": false,
+          "explanation": "Le schéma classique d'un CNN alterne des couches de convolution (qui détectent des motifs) et des couches de pooling (<code>MaxPooling2D</code>, qui réduisent la taille de l'image en ne gardant que l'information la plus forte de chaque petite zone) — l'image rétrécit progressivement tandis que le nombre de filtres augmente, pour capturer des concepts de plus en plus abstraits. Le réseau se termine toujours par des couches denses classiques (comme au chapitre 10) pour la décision finale de classification.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "from functools import partial\n\nDefaultConv2D = partial(keras.layers.Conv2D,\n                         kernel_size=3, activation='relu', padding=\"SAME\")\n\nmodel = keras.models.Sequential([\n    DefaultConv2D(filters=64, kernel_size=7, input_shape=[28, 28, 1]),\n    keras.layers.MaxPooling2D(pool_size=2),\n    DefaultConv2D(filters=128),\n    DefaultConv2D(filters=128),\n    keras.layers.MaxPooling2D(pool_size=2),\n    DefaultConv2D(filters=256),\n    DefaultConv2D(filters=256),\n    keras.layers.MaxPooling2D(pool_size=2),\n    keras.layers.Flatten(),\n    keras.layers.Dense(units=128, activation='relu'),\n    keras.layers.Dropout(0.5),\n    keras.layers.Dense(units=64, activation='relu'),\n    keras.layers.Dropout(0.5),\n    keras.layers.Dense(units=10, activation='softmax'),\n])"
+          }
+        },
+        {
+          "index": "14.3",
+          "title": "Transfer learning — réutiliser un modèle pré-entraîné",
+          "keyFlag": "très utilisé en pratique",
+          "explanation": "Entraîner un grand CNN depuis zéro demande énormément de données et de puissance de calcul — souvent hors de portée pour un projet individuel. Le transfer learning contourne ce problème : on part d'un modèle déjà entraîné sur des millions d'images (Xception, entraîné sur ImageNet), on retire sa dernière couche (spécifique à ses classes d'origine), et on greffe notre propre couche de sortie adaptée à notre problème.\n\nOn \"gèle\" les couches préexistantes (<code>trainable = False</code>) au moins au début de l'entraînement, pour ne pas détruire ce qu'elles ont déjà appris à reconnaître (contours, textures, formes génériques) avant que notre nouvelle couche de sortie n'ait eu le temps de s'ajuster correctement. C'est aujourd'hui l'approche standard dès qu'on manque de données pour un problème de vision.",
+          "code": {
+            "tag": "PYTHON",
+            "content": "base_model = keras.applications.xception.Xception(weights=\"imagenet\",\n                                                    include_top=False)\navg = keras.layers.GlobalAveragePooling2D()(base_model.output)\noutput = keras.layers.Dense(n_classes, activation=\"softmax\")(avg)\nmodel = keras.models.Model(inputs=base_model.input, outputs=output)\n\n# geler les couches pré-entraînées au début de l'entraînement\nfor layer in base_model.layers:\n    layer.trainable = False"
+          }
+        }
+      ]
+    }
+  ]
+}

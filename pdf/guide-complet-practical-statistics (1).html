@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide complet — Practical Statistics for Data Scientists</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#04070c;
+    font-family:'Inter', sans-serif;
+    color:#EDEFF5;
+    padding:0 0 60px;
+  }
+  .wrap { max-width:780px; margin:0 auto; padding:0 20px; }
+
+  .hero {
+    background:linear-gradient(165deg,#0B1220 0%, #0E1730 70%);
+    padding:44px 22px 36px;
+    text-align:center;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .eyebrow {
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px; letter-spacing:3px; text-transform:uppercase;
+    color:#4FD1C5; font-weight:600;
+  }
+  .hero h1 {
+    font-family:'Archivo Black', sans-serif;
+    font-size:28px;
+    line-height:1.2;
+    margin-top:12px;
+    color:#fff;
+  }
+  .hero p {
+    margin-top:12px;
+    font-size:15px;
+    color:#9aa4b5;
+    max-width:520px;
+    margin-left:auto; margin-right:auto;
+    line-height:1.55;
+  }
+  .howto {
+    margin-top:18px;
+    background:rgba(79,209,197,0.08);
+    border:1px solid rgba(79,209,197,0.25);
+    border-radius:12px;
+    padding:14px 18px;
+    font-size:13px;
+    color:#AEB6C9;
+    text-align:left;
+    max-width:520px;
+    margin-left:auto; margin-right:auto;
+    line-height:1.6;
+  }
+
+  .chapter {
+    margin-top:20px;
+    background:#0c1420;
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:16px;
+    overflow:hidden;
+  }
+  .chapter summary {
+    list-style:none;
+    cursor:pointer;
+    padding:20px 22px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .chapter summary::-webkit-details-marker { display:none; }
+  .num {
+    width:40px; height:40px;
+    background:#2DD4BF;
+    border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Archivo Black', sans-serif;
+    font-size:17px;
+    color:#04070c;
+    flex-shrink:0;
+  }
+  .chapter[data-accent="orange"] .num { background:#F97316; }
+  .chapter[data-accent="prereq"] { border-color:rgba(245,166,35,0.3); background:#12101c; }
+  .chapter[data-accent="prereq"] .num { background:#fff; color:#04070c; }
+  .chapter[data-accent="prereq"] .concept-idx { color:#F5A623; }
+  .chapter-title { flex:1; }
+  .chapter-title h2 { font-size:17px; font-weight:700; color:#fff; }
+  .chapter-title .sub { font-size:12px; color:#8892A6; margin-top:2px; }
+  .chevron { font-size:18px; color:#4FD1C5; transition:transform 0.2s; flex-shrink:0; }
+  .chapter[open] .chevron { transform:rotate(90deg); }
+
+  .chapter-body { padding:4px 22px 24px; border-top:1px solid rgba(255,255,255,0.06); }
+
+  .concept { margin-top:20px; }
+  .concept-head { display:flex; align-items:baseline; gap:10px; margin-bottom:6px; }
+  .concept-idx { font-family:'JetBrains Mono', monospace; font-size:12px; color:#F5A623; flex-shrink:0; }
+  .chapter[data-accent="orange"] .concept-idx { color:#4FD1C5; }
+  .concept-title { font-size:15.5px; font-weight:700; color:#EDEFF5; }
+  .concept-def { font-size:14px; line-height:1.6; color:#AEB6C9; margin:6px 0 10px; }
+  .concept-def code { font-family:'JetBrains Mono', monospace; font-size:12.5px; background:rgba(79,209,197,0.1); color:#4FD1C5; padding:1px 5px; border-radius:4px; }
+
+  .codeblock {
+    background:#050a12;
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:10px;
+    overflow-x:auto;
+    margin-top:4px;
+  }
+  .codeblock .tag {
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:1.5px;
+    color:#6b7488;
+    padding:8px 14px 0;
+    display:block;
+  }
+  .codeblock pre {
+    padding:8px 14px 14px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    line-height:1.6;
+    color:#c9e8e4;
+    white-space:pre;
+    overflow-x:auto;
+  }
+  .codeblock .c1 { color:#6b7488; } /* comments */
+
+  .note {
+    margin-top:8px;
+    font-size:13px;
+    color:#8892A6;
+    line-height:1.55;
+    font-style:italic;
+  }
+
+  .footer {
+    margin-top:32px;
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:#6b7488;
+    padding:0 20px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="eyebrow">GUIDE DÉTAILLÉ A → Z</div>
+    <h1>Practical Statistics<br>for Data Scientists</h1>
+    <p>Les 7 chapitres du livre, avec explications en français et le vrai code Python du livre pour chaque notion.</p>
+    <div class="howto">📌 <b>Comment lire ce guide :</b> déplie un chapitre, puis chaque bloc = 1 notion avec son explication puis son code Python exact (langue du code laissée en anglais, comme dans le livre). Suis l'ordre 1 → 7 pour un parcours complet.</div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- ============ PRÉREQUIS ============ -->
+    <details class="chapter" data-accent="prereq" open>
+      <summary>
+        <div class="num">00</div>
+        <div class="chapter-title">
+          <h2>Prérequis — à lire avant tout le reste</h2>
+          <div class="sub">Les librairies et les jeux de données utilisés dans chaque exemple</div>
+        </div>
+        <div class="chevron">›</div>
+      </summary>
+      <div class="chapter-body">
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">00.1</span><span class="concept-title">Les librairies Python utilisées partout</span></div>
+          <div class="concept-def">Chaque bloc de code suppose que ces librairies sont déjà importées. Elles ne sont pas répétées à chaque exemple (comme dans le livre) — les revoilà une bonne fois pour toutes :</div>
+          <div class="codeblock"><span class="tag">PYTHON — IMPORTS DE BASE</span><pre><span class="c1"># manipulation de données</span>
+import pandas as pd
+import numpy as np
+
+<span class="c1"># statistiques</span>
+from scipy import stats
+from sklearn.utils import resample
+
+<span class="c1"># visualisation</span>
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+<span class="c1"># régression / classification / modèles linéaires</span>
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.metrics import (confusion_matrix, precision_recall_fscore_support,
+                              roc_curve, roc_auc_score)
+
+<span class="c1"># machine learning "classique"</span>
+from sklearn import preprocessing
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from xgboost import XGBClassifier
+
+<span class="c1"># non supervisé</span>
+from sklearn.decomposition import PCA
+from sklearn.cluster import KMeans
+from scipy.cluster.hierarchy import dendrogram, fcluster
+from collections import Counter</pre></div>
+          <div class="note">Tu n'as pas besoin de tout installer d'un coup : installe au fur et à mesure, chapitre par chapitre (<code>pip install pandas numpy scipy scikit-learn statsmodels xgboost matplotlib seaborn</code>).</div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">00.2</span><span class="concept-title">Lexique des jeux de données — le "qui est qui" du code</span></div>
+          <div class="concept-def">Dans le livre, chaque exemple recharge un fichier CSV réel préparé par les auteurs. Voici ce que représente chaque variable que tu vas croiser dans le guide, chapitre par chapitre, dans l'ordre où elles apparaissent :</div>
+
+          <div class="codeblock"><span class="tag">CHAPITRE 1 — EXPLORATION</span><pre>state           <span class="c1"># 1 ligne = 1 État américain : population, taux de criminalité</span>
+telecom         <span class="c1"># rendements boursiers journaliers de 2 entreprises télécom (T, VZ)</span>
+kc_tax0         <span class="c1"># ventes immobilières (comté de King) : surface vs valeur taxée</span>
+lc_loans        <span class="c1"># prêts LendingClub : note de crédit (grade) vs statut du remboursement</span></pre></div>
+
+          <div class="codeblock"><span class="tag">CHAPITRE 2 — ÉCHANTILLONNAGE</span><pre>loans_income    <span class="c1"># 1 valeur = le revenu annuel déclaré par 1 emprunteur</span>
+sp500_px        <span class="c1"># cours de clôture quotidiens de plusieurs actions du S&amp;P 500 (dont NFLX)</span></pre></div>
+
+          <div class="codeblock"><span class="tag">CHAPITRE 3 — TESTS STATISTIQUES</span><pre>session_times   <span class="c1"># test A/B : durée de session (Time) par version de page (Page A / Page B)</span>
+four_sessions   <span class="c1"># même idée mais avec 4 pages à comparer (pour l'ANOVA)</span>
+clicks          <span class="c1"># tableau de contingence : nombre de clics par variante de page testée</span></pre></div>
+
+          <div class="codeblock"><span class="tag">CHAPITRE 4 — RÉGRESSION</span><pre>lung            <span class="c1"># 1 ligne = 1 personne : exposition à la poussière (Exposure) vs capacité pulmonaire (PEFR)</span>
+house           <span class="c1"># ventes immobilières du comté de King : prix (AdjSalePrice) + caractéristiques du bien</span>
+house_98105     <span class="c1"># le même jeu "house", filtré sur un seul code postal (98105)</span></pre></div>
+
+          <div class="codeblock"><span class="tag">CHAPITRE 5 &amp; 6 — CLASSIFICATION / ML</span><pre>loan_data       <span class="c1"># jeu complet des prêts LendingClub : "outcome" = default (défaut) ou paid off (remboursé)</span>
+loan3000        <span class="c1"># sous-échantillon de 3 000 prêts (mêmes colonnes), utilisé pour les graphes</span>
+loan200         <span class="c1"># mini sous-échantillon de 200 prêts, utilisé pour l'exemple KNN pas à pas</span></pre></div>
+
+          <div class="codeblock"><span class="tag">CHAPITRE 7 — NON SUPERVISÉ</span><pre>oil_px          <span class="c1"># cours de 2 compagnies pétrolières (CVX, XOM), utilisé pour la PCA</span>
+defaults        <span class="c1"># sous-ensemble de loan_data : uniquement les prêts en défaut, pour le clustering</span></pre></div>
+
+          <div class="note">Ces variables ne sont jamais "magiques" : ce sont toutes des <code>pandas.DataFrame</code> (tableaux) ou <code>pandas.Series</code> (colonnes) chargées au préalable avec <code>pd.read_csv(...)</code>. Le nom seul te dit maintenant ce qu'il y a dedans.</div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">00.3</span><span class="concept-title">Le schéma qui revient presque partout</span></div>
+          <div class="concept-def">99% des modèles de ce livre (chapitres 4 à 7) suivent la même structure en 3 temps. La reconnaître te permet de lire n'importe quel bloc de code du guide sans te perdre :</div>
+          <div class="codeblock"><span class="tag">SCHÉMA TYPE — À REPÉRER PARTOUT</span><pre>predictors = [...]      <span class="c1"># 1. quelles colonnes utiliser pour prédire (X)</span>
+outcome = '...'         <span class="c1">#    quelle colonne on cherche à prédire (y)</span>
+
+X = data[predictors]
+y = data[outcome]
+
+model = UnModele(...)   <span class="c1"># 2. on choisit un modèle (LinearRegression, KNN, RandomForest...)</span>
+model.fit(X, y)         <span class="c1">#    on l'entraîne sur les données</span>
+
+model.predict(X_new)    <span class="c1"># 3. on prédit sur une nouvelle donnée</span></pre></div>
+        </div>
+
+      </div>
+    </details>
+
+    <!-- ============ CHAPITRE 1 ============ -->
+    <details class="chapter" data-accent="teal" open>
+      <summary>
+        <div class="num">01</div>
+        <div class="chapter-title">
+          <h2>Analyse exploratoire des données</h2>
+          <div class="sub">pandas, numpy, scipy.stats — décrire et visualiser</div>
+        </div>
+        <div class="chevron">›</div>
+      </summary>
+      <div class="chapter-body">
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">1.1</span><span class="concept-title">Moyenne, moyenne tronquée, médiane</span></div>
+          <div class="concept-def">La moyenne est sensible aux valeurs extrêmes. La moyenne tronquée (<code>trim_mean</code>) retire un pourcentage des valeurs les plus hautes et les plus basses avant de calculer la moyenne — un bon compromis entre moyenne et médiane. La médiane, elle, est totalement insensible aux outliers.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>state = pd.read_csv('state.csv')
+
+state['Population'].mean()
+trim_mean(state['Population'], 0.1)   <span class="c1"># retire 10% de chaque extrémité</span>
+state['Population'].median()
+
+<span class="c1"># moyenne pondérée (ex: taux de criminalité pondéré par la population)</span>
+np.average(state['Murder.Rate'], weights=state['Population'])</pre></div>
+          <div class="note">La moyenne pondérée est utile quand certaines lignes représentent plus de "poids" que d'autres (ex : un État plus peuplé compte plus dans la moyenne nationale).</div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">1.2</span><span class="concept-title">Percentiles</span></div>
+          <div class="concept-def">Un percentile P donne la valeur en dessous de laquelle se trouvent P% des données. Utile pour comprendre la dispersion au-delà de l'écart-type.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>state['Murder.Rate'].quantile([0.05, 0.25, 0.5, 0.75, 0.95])</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">1.3</span><span class="concept-title">Boxplot — visualiser la distribution</span></div>
+          <div class="concept-def">Le boxplot résume une distribution via ses percentiles (Q1, médiane, Q3) et met en évidence les valeurs extrêmes (points isolés au-delà des "moustaches").</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>ax = (state['Population'] / 1_000_000).plot.box()
+ax.set_ylabel('Population (millions)')</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">1.4</span><span class="concept-title">Scatterplot — corrélation entre deux variables</span></div>
+          <div class="concept-def">Visualise la relation entre deux variables numériques. Ici, les rendements journaliers de deux actions (ATT et Verizon) : si le nuage de points suit une diagonale montante, la corrélation est positive.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>ax = telecom.plot.scatter(x='T', y='VZ', figsize=(4, 4), marker='$\u25EF$')
+ax.set_xlabel('ATT (T)')
+ax.set_ylabel('Verizon (VZ)')
+ax.axhline(0, color='grey', lw=1)
+ax.axvline(0, color='grey', lw=1)</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">1.5</span><span class="concept-title">Hexbin — visualiser de très grands volumes de points</span></div>
+          <div class="concept-def">Quand un scatterplot classique devient illisible (des milliers de points superposés), le hexbin regroupe les points en hexagones colorés selon leur densité.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>ax = kc_tax0.plot.hexbin(x='SqFtTotLiving', y='TaxAssessedValue',
+                          gridsize=30, sharex=False, figsize=(5, 4))
+ax.set_xlabel('Finished Square Feet')
+ax.set_ylabel('Tax-Assessed Value')</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">1.6</span><span class="concept-title">Table croisée (pivot table) — deux variables catégorielles</span></div>
+          <div class="concept-def">Croise deux variables catégorielles pour compter les occurrences de chaque combinaison — ex : la note de crédit (<code>grade</code>) contre le statut du prêt (<code>status</code>).</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>crosstab = lc_loans.pivot_table(index='grade', columns='status',
+                                 aggfunc=lambda x: len(x), margins=True)
+
+df = crosstab.loc['A':'G', :].copy()
+df.loc[:, 'Charged Off':'Late'] = df.loc[:, 'Charged Off':'Late'].div(
+    df['All'], axis=0)   <span class="c1"># conversion en pourcentages par ligne</span></pre></div>
+        </div>
+
+      </div>
+    </details>
+
+    <!-- ============ CHAPITRE 2 ============ -->
+    <details class="chapter" data-accent="orange">
+      <summary>
+        <div class="num">02</div>
+        <div class="chapter-title">
+          <h2>Échantillonnage & distributions</h2>
+          <div class="sub">scipy.stats, sklearn.utils.resample — incertitude statistique</div>
+        </div>
+        <div class="chevron">›</div>
+      </summary>
+      <div class="chapter-body">
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">2.1</span><span class="concept-title">Théorème central limite (TCL)</span></div>
+          <div class="concept-def">En moyennant des échantillons de plus en plus grands, la distribution des moyennes se rapproche d'une courbe en cloche (normale) — même si les données d'origine ne le sont pas.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>sample_data = pd.DataFrame({'income': loans_income.sample(1000), 'type': 'Data'})
+sample_mean_05 = pd.DataFrame({
+    'income': [loans_income.sample(5).mean() for _ in range(1000)],
+    'type': 'Mean of 5'})
+sample_mean_20 = pd.DataFrame({
+    'income': [loans_income.sample(20).mean() for _ in range(1000)],
+    'type': 'Mean of 20'})
+
+results = pd.concat([sample_data, sample_mean_05, sample_mean_20])
+
+g = sns.FacetGrid(results, col='type', col_wrap=1, height=2, aspect=2)
+g.map(plt.hist, 'income', range=[0, 200000], bins=40)</pre></div>
+          <div class="note">Plus la taille de l'échantillon moyenné augmente (5 → 20), plus l'histogramme se resserre et devient symétrique.</div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">2.2</span><span class="concept-title">Le Bootstrap — rééchantillonner pour estimer l'incertitude</span></div>
+          <div class="concept-def">Le bootstrap tire au hasard, <i>avec remise</i>, des échantillons de même taille que les données d'origine, pour estimer la variabilité d'une statistique (ici la médiane) sans formule mathématique.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>results = []
+for nrepeat in range(1000):
+    sample = resample(loans_income)
+    results.append(sample.median())
+results = pd.Series(results)
+
+print('Bootstrap Statistics:')
+print(f'original: {loans_income.median()}')
+print(f'bias: {results.mean() - loans_income.median()}')
+print(f'std. error: {results.std()}')</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">2.3</span><span class="concept-title">QQ-Plot — tester la normalité d'une distribution</span></div>
+          <div class="concept-def">Compare la distribution des données à une distribution normale théorique. Si les points suivent la diagonale, les données sont proches d'une loi normale ; s'ils s'en écartent aux extrémités, la distribution a des "queues épaisses" (long-tailed).</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre><span class="c1"># cas d'une distribution normale</span>
+fig, ax = plt.subplots(figsize=(4, 4))
+norm_sample = stats.norm.rvs(size=100)
+stats.probplot(norm_sample, plot=ax)
+
+<span class="c1"># cas réel : rendements de l'action Netflix (distribution à queue épaisse)</span>
+nflx = sp500_px.NFLX
+nflx = np.diff(np.log(nflx[nflx > 0]))
+fig, ax = plt.subplots(figsize=(4, 4))
+stats.probplot(nflx, plot=ax)</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">2.4</span><span class="concept-title">Génération de données selon une loi (ex : Weibull)</span></div>
+          <div class="concept-def">Pour simuler des durées de vie ou des délais de panne, on utilise des lois adaptées comme Weibull, qui modélise un taux de défaillance changeant dans le temps.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre><span class="c1"># 100 durées de vie simulées, forme=1.5, échelle=5000</span>
+stats.weibull_min.rvs(1.5, scale=5000, size=100)</pre></div>
+        </div>
+
+      </div>
+    </details>
+
+    <!-- ============ CHAPITRE 3 ============ -->
+    <details class="chapter" data-accent="teal">
+      <summary>
+        <div class="num">03</div>
+        <div class="chapter-title">
+          <h2>Tests de significativité</h2>
+          <div class="sub">scipy.stats — A/B testing, p-value, ANOVA, Chi²</div>
+        </div>
+        <div class="chevron">›</div>
+      </summary>
+      <div class="chapter-body">
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">3.1</span><span class="concept-title">Test de permutation — comparer deux groupes sans hypothèse théorique</span></div>
+          <div class="concept-def">On mélange (permute) aléatoirement toutes les observations entre les deux groupes des milliers de fois, pour voir si la différence observée est plus grande que ce que produirait le simple hasard.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>mean_a = session_times[session_times.Page == 'Page A'].Time.mean()
+mean_b = session_times[session_times.Page == 'Page B'].Time.mean()
+observed_diff = mean_b - mean_a
+
+def perm_fun(x, nA, nB):
+    n = nA + nB
+    idx_b = set(np.random.choice(range(n), nB, replace=False))
+    idx_a = set(range(n)) - idx_b
+    return x.loc[list(idx_b)].mean() - x.loc[list(idx_a)].mean()
+
+perm_diffs = [perm_fun(session_times.Time, nA, nB) for _ in range(1000)]
+
+fig, ax = plt.subplots(figsize=(5, 5))
+ax.hist(perm_diffs, bins=11, rwidth=0.9)
+ax.axvline(x=observed_diff, color='black', lw=2)
+
+<span class="c1"># proportion des permutations qui dépassent la différence observée = p-value approx.</span>
+print(np.mean([diff > observed_diff for diff in perm_diffs]))</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">3.2</span><span class="concept-title">t-test — comparer deux moyennes (version formule)</span></div>
+          <div class="concept-def">Alternative plus rapide au test de permutation quand les hypothèses statistiques (normalité, variance) sont raisonnables.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>res = stats.ttest_ind(session_times[session_times.Page == 'Page A'].Time,
+                       session_times[session_times.Page == 'Page B'].Time,
+                       equal_var=False)
+print(f'p-value for single sided test: {res.pvalue / 2:.4f}')</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">3.3</span><span class="concept-title">ANOVA par permutation — comparer 3+ groupes</span></div>
+          <div class="concept-def">Généralise le test de permutation à plus de deux groupes : on mesure la variance entre les moyennes des groupes et on compare à ce que produirait un mélange aléatoire.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>observed_variance = four_sessions.groupby('Page').mean().var()[0]
+
+def perm_test(df):
+    df = df.copy()
+    df['Time'] = np.random.permutation(df['Time'].values)
+    return df.groupby('Page').mean().var()[0]
+
+perm_variance = [perm_test(four_sessions) for _ in range(3000)]
+print('Pr(Prob)', np.mean([var > observed_variance for var in perm_variance]))</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">3.4</span><span class="concept-title">Test du Chi² — association entre variables catégorielles</span></div>
+          <div class="concept-def">Teste si deux variables catégorielles (ex : version de page vs clic/non-clic) sont statistiquement liées ou indépendantes.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>chisq, pvalue, df, expected = stats.chi2_contingency(clicks)
+print(f'Observed chi2: {chisq:.4f}')
+print(f'p-value: {pvalue:.4f}')</pre></div>
+        </div>
+
+      </div>
+    </details>
+
+    <!-- ============ CHAPITRE 4 ============ -->
+    <details class="chapter" data-accent="orange">
+      <summary>
+        <div class="num">04</div>
+        <div class="chapter-title">
+          <h2>Régression et prédiction</h2>
+          <div class="sub">sklearn.linear_model, statsmodels — modéliser une valeur continue</div>
+        </div>
+        <div class="chevron">›</div>
+      </summary>
+      <div class="chapter-body">
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">4.1</span><span class="concept-title">Régression linéaire simple</span></div>
+          <div class="concept-def">Modélise une variable cible (ex : capacité pulmonaire PEFR) en fonction d'une seule variable explicative (ex : exposition à la poussière).</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>predictors = ['Exposure']
+outcome = 'PEFR'
+
+model = LinearRegression()
+model.fit(lung[predictors], lung[outcome])
+
+print(f'Intercept: {model.intercept_:.3f}')
+print(f'Coefficient Exposure: {model.coef_[0]:.3f}')</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">4.2</span><span class="concept-title">Régression linéaire multiple + variables catégorielles</span></div>
+          <div class="concept-def">Avec plusieurs prédicteurs, il faut convertir les variables catégorielles (ex : type de propriété) en variables numériques 0/1 avant d'entraîner le modèle.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>predictors = ['SqFtTotLiving', 'SqFtLot', 'Bathrooms', 'Bedrooms', 'BldgGrade',
+              'PropertyType', 'NbrLivingUnits', 'SqFtFinBasement', 'YrBuilt',
+              'YrRenovated', 'NewConstruction']
+
+X = pd.get_dummies(house[predictors], drop_first=True)
+X['NewConstruction'] = [1 if nc else 0 for nc in X['NewConstruction']]
+
+house_full = sm.OLS(house[outcome], X.assign(const=1))
+results = house_full.fit()
+results.summary()   <span class="c1"># affiche coefficients, R², p-values...</span></pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">4.3</span><span class="concept-title">Variables factices (dummy variables)</span></div>
+          <div class="concept-def"><code>get_dummies</code> transforme une colonne catégorielle en plusieurs colonnes binaires. <code>drop_first=True</code> évite la redondance (multicolinéarité) avec l'ordonnée à l'origine du modèle.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>pd.get_dummies(house['PropertyType']).head()
+pd.get_dummies(house['PropertyType'], drop_first=True).head()</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">4.4</span><span class="concept-title">Interactions entre variables</span></div>
+          <div class="concept-def">Une interaction capture le fait que l'effet d'une variable sur y dépend du niveau d'une autre (ex : l'effet de la surface sur le prix dépend du quartier).</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>model = smf.ols(
+    formula='AdjSalePrice ~ SqFtTotLiving*ZipGroup + SqFtLot + '
+            'Bathrooms + Bedrooms + BldgGrade + PropertyType',
+    data=house)
+results = model.fit()
+results.summary()</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">4.5</span><span class="concept-title">Diagnostics — détecter les valeurs influentes</span></div>
+          <div class="concept-def">Certains points (outliers) peuvent fausser fortement la droite de régression. Le "hat value" et la distance de Cook mesurent l'influence de chaque observation sur le modèle.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>influence = OLSInfluence(result_98105)
+fig, ax = plt.subplots(figsize=(5, 5))
+ax.axhline(-2.5, linestyle='--', color='C1')
+ax.axhline(2.5, linestyle='--', color='C1')
+ax.scatter(influence.hat_matrix_diag, influence.resid_studentized_internal,
+           s=1000 * np.sqrt(influence.cooks_distance[0]), alpha=0.5)
+ax.set_xlabel('hat values')
+ax.set_ylabel('studentized residuals')</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">4.6</span><span class="concept-title">Modèles additifs généralisés (GAM) — capturer la non-linéarité</span></div>
+          <div class="concept-def">Quand la relation entre X et y n'est pas une droite, un GAM ajuste des courbes lisses (splines) pour chaque variable.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>predictors = ['SqFtTotLiving', 'SqFtLot', 'Bathrooms', 'Bedrooms', 'BldgGrade']
+outcome = 'AdjSalePrice'
+X = house_98105[predictors].values
+y = house_98105[outcome]
+
+gam = LinearGAM(s(0, n_splines=12) + l(1) + l(2) + l(3) + l(4))
+gam.gridsearch(X, y)</pre></div>
+        </div>
+
+      </div>
+    </details>
+
+    <!-- ============ CHAPITRE 5 ============ -->
+    <details class="chapter" data-accent="teal">
+      <summary>
+        <div class="num">05</div>
+        <div class="chapter-title">
+          <h2>Classification</h2>
+          <div class="sub">sklearn.naive_bayes, sklearn.linear_model, sklearn.metrics</div>
+        </div>
+        <div class="chevron">›</div>
+      </summary>
+      <div class="chapter-body">
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">5.1</span><span class="concept-title">Naive Bayes</span></div>
+          <div class="concept-def">Suppose (naïvement) que les variables prédictives sont indépendantes entre elles, et applique le théorème de Bayes pour estimer la probabilité de chaque classe.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>predictors = ['purpose_', 'home_', 'emp_len_']
+outcome = 'outcome'
+X = pd.get_dummies(loan_data[predictors], prefix='', prefix_sep='')
+y = loan_data[outcome]
+
+naive_model = MultinomialNB(alpha=0.01, fit_prior=True)
+naive_model.fit(X, y)
+
+<span class="c1"># prédire une nouvelle observation</span>
+new_loan = X.loc[146:146, :]
+print('predicted class: ', naive_model.predict(new_loan)[0])
+probabilities = pd.DataFrame(naive_model.predict_proba(new_loan))</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">5.2</span><span class="concept-title">Analyse discriminante linéaire (LDA)</span></div>
+          <div class="concept-def">Trouve la combinaison linéaire des variables qui sépare le mieux les classes (ici : prêt remboursé vs défaut).</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>predictors = ['borrower_score', 'payment_inc_ratio']
+outcome = 'outcome'
+
+X = loan3000[predictors]
+y = loan3000[outcome]
+
+loan_lda = LinearDiscriminantAnalysis()
+loan_lda.fit(X, y)
+pd.DataFrame(loan_lda.scalings_, index=X.columns)   <span class="c1"># poids de chaque variable</span></pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">5.3</span><span class="concept-title">Régression logistique</span></div>
+          <div class="concept-def">Modélise directement la probabilité d'appartenance à une classe via la fonction logistique. Les paramètres <code>penalty</code>/<code>C</code> contrôlent la régularisation (anti-surapprentissage).</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>predictors = ['payment_inc_ratio', 'purpose_', 'home_', 'emp_len_', 'borrower_score']
+outcome = 'outcome'
+X = pd.get_dummies(loan_data[predictors], prefix='', prefix_sep='', drop_first=True)
+y = loan_data[outcome]
+
+logit_reg = LogisticRegression(penalty='l2', C=1e42, solver='liblinear')
+logit_reg.fit(X, y)</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">5.4</span><span class="concept-title">Matrice de confusion, précision, rappel</span></div>
+          <div class="concept-def">La matrice de confusion croise prédictions et réalité. La précision mesure la fiabilité des prédictions positives ; le rappel mesure la capacité à détecter tous les vrais positifs.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>conf_mat = confusion_matrix(y, logit_reg.predict(X))
+print('Precision', conf_mat[0, 0] / sum(conf_mat[:, 0]))
+print('Recall', conf_mat[0, 0] / sum(conf_mat[0, :]))
+print('Specificity', conf_mat[1, 1] / sum(conf_mat[1, :]))
+
+precision_recall_fscore_support(y, logit_reg.predict(X),
+                                 labels=['default', 'paid off'])</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">5.5</span><span class="concept-title">Courbe ROC et AUC</span></div>
+          <div class="concept-def">La courbe ROC visualise le compromis entre détecter les vrais positifs et éviter les faux positifs à différents seuils de décision. L'AUC (aire sous la courbe) résume la performance globale du modèle en un seul chiffre (1 = parfait, 0.5 = hasard).</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>fpr, tpr, thresholds = roc_curve(y, logit_reg.predict_proba(X)[:, 0],
+                                  pos_label='default')
+roc_df = pd.DataFrame({'recall': tpr, 'specificity': 1 - fpr})
+
+ax = roc_df.plot(x='specificity', y='recall', figsize=(4, 4), legend=False)
+ax.set_ylim(0, 1); ax.set_xlim(1, 0)
+ax.plot((1, 0), (0, 1))
+
+<span class="c1"># score AUC</span>
+print(roc_auc_score([1 if yi == 'default' else 0 for yi in y],
+                     logit_reg.predict_proba(X)[:, 0]))</pre></div>
+        </div>
+
+      </div>
+    </details>
+
+    <!-- ============ CHAPITRE 6 ============ -->
+    <details class="chapter" data-accent="orange">
+      <summary>
+        <div class="num">06</div>
+        <div class="chapter-title">
+          <h2>Machine learning statistique</h2>
+          <div class="sub">sklearn.neighbors, tree, ensemble, xgboost</div>
+        </div>
+        <div class="chevron">›</div>
+      </summary>
+      <div class="chapter-body">
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">6.1</span><span class="concept-title">K-Nearest Neighbors (KNN)</span></div>
+          <div class="concept-def">Classe une nouvelle observation selon la majorité de ses K voisins les plus proches dans les données d'entraînement.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>predictors = ['payment_inc_ratio', 'dti']
+outcome = 'outcome'
+
+newloan = loan200.loc[0:0, predictors]
+X = loan200.loc[1:, predictors]
+y = loan200.loc[1:, outcome]
+
+knn = KNeighborsClassifier(n_neighbors=20)
+knn.fit(X, y)
+knn.predict(newloan)</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">6.2</span><span class="concept-title">Standardisation — indispensable avant KNN</span></div>
+          <div class="concept-def">Si une variable a une échelle beaucoup plus grande qu'une autre (ex : un solde en dollars vs un ratio), elle dominera artificiellement le calcul de distance. La standardisation (z-score) met toutes les variables sur la même échelle.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>scaler = preprocessing.StandardScaler()
+scaler.fit(X * 1.0)
+
+X_std = scaler.transform(X * 1.0)</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">6.3</span><span class="concept-title">Arbre de décision</span></div>
+          <div class="concept-def">Partitionne récursivement les données selon les variables qui séparent le mieux les classes, jusqu'à atteindre des groupes homogènes (feuilles).</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>predictors = ['borrower_score', 'payment_inc_ratio']
+outcome = 'outcome'
+
+X = loan3000[predictors]
+y = loan3000[outcome]
+
+loan_tree = DecisionTreeClassifier(random_state=1, criterion='entropy',
+                                    min_impurity_decrease=0.003)
+loan_tree.fit(X, y)</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">6.4</span><span class="concept-title">Random Forest — moyenner de nombreux arbres</span></div>
+          <div class="concept-def">Entraîne des centaines d'arbres sur des échantillons bootstrap différents et moyenne leurs prédictions. Réduit fortement la variance par rapport à un seul arbre.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>predictors = ['borrower_score', 'payment_inc_ratio']
+outcome = 'outcome'
+
+X = loan3000[predictors]
+y = loan3000[outcome]
+
+rf = RandomForestClassifier(n_estimators=500, random_state=1, oob_score=True)
+rf.fit(X, y)
+
+<span class="c1"># importance de chaque variable dans le modèle</span>
+importances = rf.feature_importances_</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">6.5</span><span class="concept-title">XGBoost — boosting de gradient</span></div>
+          <div class="concept-def">Construit les arbres séquentiellement : chaque nouvel arbre corrige les erreurs des précédents. Très performant, mais plus sensible au surapprentissage — nécessite une bonne régularisation.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>predictors = ['borrower_score', 'payment_inc_ratio']
+outcome = 'outcome'
+
+X = loan3000[predictors]
+y = loan3000[outcome]
+
+xgb = XGBClassifier(objective='binary:logistic', subsample=0.63)
+xgb.fit(X, y)</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">6.6</span><span class="concept-title">Validation croisée pour choisir les hyperparamètres</span></div>
+          <div class="concept-def">On teste plusieurs combinaisons d'hyperparamètres (ex : taux d'apprentissage, profondeur des arbres) sur plusieurs découpages des données pour choisir la combinaison la plus robuste.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>idx = np.random.choice(range(5), size=len(X), replace=True)
+error = []
+for eta, max_depth in product([0.1, 0.5, 0.9], [3, 6, 9]):
+    xgb = XGBClassifier(objective='binary:logistic', n_estimators=250,
+                         max_depth=max_depth, learning_rate=eta)
+    cv_error = []
+    for k in range(5):
+        fold_idx = idx == k
+        train_X, train_y = X.loc[~fold_idx], y[~fold_idx]
+        valid_X, valid_y = X.loc[fold_idx], y[fold_idx]
+
+        xgb.fit(train_X, train_y)
+        pred = xgb.predict_proba(valid_X)[:, 1]
+        cv_error.append(np.mean(abs(valid_y - pred) > 0.5))
+    error.append({'eta': eta, 'max_depth': max_depth,
+                   'avg_error': np.mean(cv_error)})</pre></div>
+        </div>
+
+      </div>
+    </details>
+
+    <!-- ============ CHAPITRE 7 ============ -->
+    <details class="chapter" data-accent="teal">
+      <summary>
+        <div class="num">07</div>
+        <div class="chapter-title">
+          <h2>Apprentissage non supervisé</h2>
+          <div class="sub">sklearn.decomposition, sklearn.cluster, scipy.cluster</div>
+        </div>
+        <div class="chevron">›</div>
+      </summary>
+      <div class="chapter-body">
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">7.1</span><span class="concept-title">Analyse en composantes principales (PCA)</span></div>
+          <div class="concept-def">Transforme des variables corrélées (ex : les cours de deux actions pétrolières) en nouvelles variables non corrélées, ordonnées par quantité de variance expliquée.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>pcs = PCA(n_components=2)
+pcs.fit(oil_px)
+loadings = pd.DataFrame(pcs.components_, columns=oil_px.columns)
+loadings</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">7.2</span><span class="concept-title">K-means — regrouper en K clusters</span></div>
+          <div class="concept-def">Répartit les observations en K groupes en minimisant la distance entre chaque point et le centre de son cluster. Nécessite de choisir K à l'avance.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>columns = ['loan_amnt', 'annual_inc', 'revol_bal', 'open_acc', 'dti', 'revol_util']
+df = defaults[columns]
+
+<span class="c1"># standardiser avant le clustering (essentiel, comme pour KNN)</span>
+scaler = preprocessing.StandardScaler()
+df0 = scaler.fit_transform(df * 1.0)
+
+kmeans = KMeans(n_clusters=4, random_state=1).fit(df0)
+counts = Counter(kmeans.labels_)   <span class="c1"># taille de chaque cluster</span>
+
+centers = pd.DataFrame(scaler.inverse_transform(kmeans.cluster_centers_),
+                        columns=columns)</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">7.3</span><span class="concept-title">Classification hiérarchique — dendrogramme</span></div>
+          <div class="concept-def">Construit une hiérarchie de clusters imbriqués, du plus fin (chaque point seul) au plus large (tout regroupé). Le dendrogramme visualise cette hiérarchie sous forme d'arbre.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>fig, ax = plt.subplots(figsize=(5, 5))
+dendrogram(Z, labels=df.index, ax=ax, color_threshold=0)
+plt.xticks(rotation=90)
+ax.set_ylabel('distance')
+
+<span class="c1"># découper l'arbre en 4 clusters précis</span>
+memb = fcluster(Z, 4, criterion='maxclust')
+memb = pd.Series(memb, index=df.index)</pre></div>
+        </div>
+
+        <div class="concept">
+          <div class="concept-head"><span class="concept-idx">7.4</span><span class="concept-title">Clustering basé sur un modèle (mélange de gaussiennes)</span></div>
+          <div class="concept-def">Suppose que les données proviennent d'un mélange de plusieurs distributions normales, et estime leurs paramètres (moyennes, covariances) plutôt que de simplement minimiser une distance.</div>
+          <div class="codeblock"><span class="tag">PYTHON</span><pre>print('Mean')
+print(mclust.means_)
+print('Covariances')
+print(mclust.covariances_)</pre></div>
+        </div>
+
+      </div>
+    </details>
+
+  </div>
+
+  <div class="footer">GUIDE GÉNÉRÉ À PARTIR DE TON PDF · CODE PYTHON EXTRAIT TEL QUEL DU LIVRE · DÉPLIE CHAQUE CHAPITRE POUR NAVIGUER</div>
+
+</body>
+</html>
